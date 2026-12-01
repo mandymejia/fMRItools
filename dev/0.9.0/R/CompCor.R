@@ -53,8 +53,16 @@ CompCor.noise_comps <- function(X_noise, center, scale, noise_nPC){
     X_noise[[ii]] <- t(X_noise[[ii]])
     if (ncol(X_noise[[ii]])==0) { next }
 
-    # Compute the PC scores.
-    x <- svd(tcrossprod(X_noise[[ii]]))
+    # Compute the PC scores. The matrix is symmetric, so if LAPACK's SVD
+    #   (dgesdd) fails to converge, its eigendecomposition gives the same
+    #   components (up to sign) and variances.
+    XXt <- tcrossprod(X_noise[[ii]])
+    x <- tryCatch(svd(XXt), error = function(e) {
+      ee <- eigen(XXt, symmetric = TRUE)
+      list(u = ee$vectors, d = pmax(ee$values, 0))
+    })
+    rm(XXt)
+    
     noise_var[[ii]] <- x$d
     noise_vartotal[[ii]] <- sum(noise_var[[ii]])
     if (noise_nPC[[ii]] < 1) {
