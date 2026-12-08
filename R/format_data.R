@@ -101,7 +101,8 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
             are not unique."
           )
         }
-        ROI_data <- apply(array(X %in% ROI_data, dim=dim(X)), 1:3, function(x){!all(x)})
+        # In the ROI: voxels with at least one value not in `ROI_data`.
+        ROI_data <- rowSums(array(!(X %in% ROI_data), dim=dim(X)), dims=3) > 0
       } else if (is.array(ROI_data)) {
         if (length(dim(ROI_data))==2) { ROI_data <- array(ROI_data, dim=c(dim(ROI_data), 1)) }
         if (length(dim(ROI_data)) != 3 || any(dim(ROI_data) != dim(X)[1:3])) {
@@ -249,7 +250,7 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
 
     if (!all(sapply(ROI_noise, is.null))) {
       # check that ROI are mutually exclusive
-      all_ROI_noises <- apply(do.call(rbind, ROI_noise) > 0, 2, sum)
+      all_ROI_noises <- colSums(do.call(rbind, ROI_noise) > 0)
       if (!all(all_ROI_noises < 2)) {
         stop("The noise ROIs must all be mutually exclusive.")
       }
