@@ -15,10 +15,9 @@
 #'  latter case, these labels will be used:
 #'
 #'  \describe{
-#'    \item{\code{"wm_cort"}}{\code{c(3000:4035, 5001, 5002)}}
+#'    \item{\code{"wm_cort"}}{\code{c(3000:4035, 5001, 5002, 251:255)}}
 #'    \item{\code{"wm_cblm"}}{\code{c(7, 46)}}
-#'    \item{\code{"csf"}}{\code{c(4, 5, 14, 15, 24, 31, 43, 44, 63, 250, 251,
-#'      252, 253, 254, 255))}}
+#'    \item{\code{"csf"}}{\code{c(4, 5, 14, 15, 24, 31, 43, 44, 63, 72, 250)}}
 #'  }
 #'
 #'  These default ROIs are based on this forum post:
@@ -37,9 +36,9 @@ get_NIFTI_ROI_masks <- function(nii_labels, ROI_noise=c("wm_cort", "csf")){
 
   # Get ROI masks.
   ROI_noise.default <- list(
-    wm_cort = c(3000:4035, 5001, 5002),
+    wm_cort = c(3000:4035, 5001, 5002, 251:255),
     wm_cblm =  c(7, 46),
-    csf = c(4, 5, 14, 15, 24, 31, 43, 44, 63, 250, 251, 252, 253, 254, 255)
+    csf = c(4, 5, 14, 15, 24, 31, 43, 44, 63, 72, 250)
   )
   if (is.null(ROI_noise)) {
     ROI_noise <- ROI_noise.default[c("wm_cort", "csf")]

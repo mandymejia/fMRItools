@@ -714,19 +714,19 @@ test_that("CompCor reduces shared noise in the data; `prelim_nuisance` affects t
 # get_NIFTI_ROI_masks ----------------------------------------------------------
 test_that("get_NIFTI_ROI_masks uses the documented FreeSurfer label sets", {
   labs <- c(0, 2999, 3000, 3001, 4035, 4036, 5001, 5002, 5003, 7, 46, 6, 45,
-    4, 5, 14, 15, 24, 31, 43, 44, 63, 62, 250, 255, 256)
+    4, 5, 14, 15, 24, 31, 43, 44, 63, 62, 72, 73, 250, 251, 255, 256)
   lab <- array(c(labs, rep(0, 2 * 3 * 5 - length(labs))), dim=c(2, 3, 5))
   at <- function(l) which(lab == l)[1]
 
   m <- get_NIFTI_ROI_masks(lab, c("wm_cort", "wm_cblm", "csf"))
   expect_equal(names(m), c("wm_cort", "wm_cblm", "csf"))
   for (x in m) { expect_true(is.logical(x)); expect_equal(dim(x), dim(lab)) }
-  for (l in c(3000, 3001, 4035, 5001, 5002)) { expect_true(m$wm_cort[at(l)], info=as.character(l)) }
-  for (l in c(0, 2999, 4036, 5003, 7, 4)) { expect_false(m$wm_cort[at(l)], info=as.character(l)) }
+  for (l in c(3000, 3001, 4035, 5001, 5002, 251, 255)) { expect_true(m$wm_cort[at(l)], info=as.character(l)) }
+  for (l in c(0, 2999, 4036, 5003, 7, 4, 250, 256)) { expect_false(m$wm_cort[at(l)], info=as.character(l)) }
   for (l in c(7, 46)) { expect_true(m$wm_cblm[at(l)], info=as.character(l)) }
   for (l in c(0, 6, 45, 3001, 4)) { expect_false(m$wm_cblm[at(l)], info=as.character(l)) }
-  for (l in c(4, 5, 14, 15, 24, 31, 43, 44, 63, 250, 255)) { expect_true(m$csf[at(l)], info=as.character(l)) }
-  for (l in c(0, 62, 256, 7, 3001)) { expect_false(m$csf[at(l)], info=as.character(l)) }
+  for (l in c(4, 5, 14, 15, 24, 31, 43, 44, 63, 72, 250)) { expect_true(m$csf[at(l)], info=as.character(l)) }
+  for (l in c(0, 62, 73, 251, 255, 256, 7, 3001)) { expect_false(m$csf[at(l)], info=as.character(l)) }
 
   # Default and NULL: WM (cortical) and CSF only.
   expect_equal(names(get_NIFTI_ROI_masks(lab)), c("wm_cort", "csf"))
