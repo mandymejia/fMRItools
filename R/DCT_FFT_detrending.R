@@ -213,7 +213,10 @@ temporal_filter <- function(
       }
     }
 
-    if (X_int) { return(nmat) } 
+    if (X_int) {
+      # (A matrix with zero columns, rather than `NULL`, if there are no bases.)
+      return(if (is.null(nmat)) { matrix(0, nrow=T_, ncol=0) } else { nmat })
+    }
 
     # Do nuisance regression with an intercept and the collected DCT bases.
     nmat <- cbind(rep(1, T_), nmat)
