@@ -12,13 +12,24 @@
 #' 
 #' @export
 validate_design_mat <- function(design, T_=NULL) {
-  class(design) <- "numeric"
-  if (identical(design, 1)) { design <- matrix(1, nrow=T_) }
+  if (identical(design, 1) && !is.null(T_)) { design <- matrix(1, nrow=T_) }
+  # `as.matrix` first, so that a data.frame is accepted.
   design <- as.matrix(design)
+  if (!(is.numeric(design) || is.logical(design))) {
+    stop("`design` must be numeric.")
+  }
+  storage.mode(design) <- "double"
+  if (!all(is.finite(design))) {
+    stop("`design` has missing or infinite values.")
+  }
   if (!is.null(T_)) { stopifnot(nrow(design) == T_) }
   # Set constant columns (intercept regressor) to 1, and scale the other columns.
-  design_const_mask <- apply(design, 2, is_constant)
+  design_const_mask <- vapply(
+    seq_len(ncol(design)), function(ii){ is_constant(design[,ii]) }, FALSE
+  )
   design[,design_const_mask] <- 1
-  design[,!design_const_mask] <- scale(design[,!design_const_mask])
+  if (any(!design_const_mask)) {
+    design[,!design_const_mask] <- scale(design[,!design_const_mask,drop=FALSE])
+  }
   design
 }
