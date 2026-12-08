@@ -76,10 +76,12 @@ plot_FC_gg <- function(
     if (group_divs[1] != 1) { group_divs <- c(1, group_divs) }
     stopifnot(group_divs[length(group_divs)] < nD+2)
     if (group_divs[length(group_divs)] != nD+1) { group_divs <- c(group_divs, nD+1) }
-    group_divs2 <- group_divs[seq(2, length(group_divs)-1)]
+    group_divs2 <- group_divs[-c(1, length(group_divs))] # interior dividers
     gg_pdv <- data.frame(xmin=group_divs2-.5-(dw/2), xmax=group_divs2-.5+(dw/2))
-    gg_pdv$Var1 <- gg_pdv$Var2 <- 0
+    gg_pdv$Var1 <- gg_pdv$Var2 <- rep(0, nrow(gg_pdv))
     gdiv_cols <- as.numeric(cut(seq(nD)+1, c(-Inf, group_divs2, Inf)))
+    # Recycle the colors if there are more groups than colors.
+    group_cols <- rep_len(group_cols, length(group_divs)-1)
   }
 
   # Take network-network means in upper tri
