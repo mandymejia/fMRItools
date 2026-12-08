@@ -9,16 +9,29 @@ vox_locations(mask, trans_mat, trans_units = NULL)
 \arguments{
 \item{mask}{3D logical mask}
 
-\item{trans_mat}{Transformation matrix from array indices to spatial
-coordinates.}
+\item{trans_mat}{The \eqn{4 \times 4} affine transformation matrix from
+array indices to spatial coordinates, e.g.
+\code{xifti$meta$subcort$trans_mat}. As in the NIFTI and CIFTI formats, it
+applies to zero-based indices: the coordinates of the voxel at
+\code{mask[i,j,k]} are the first three entries of
+\code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}.}
 
 \item{trans_units}{Units for the spatial coordinates (optional).}
 }
 \value{
-A list: \code{coords} and \code{trans_units}.
+A list: \code{coords}, a matrix with one row per \code{TRUE} voxel
+in \code{mask} (in the order of \code{which(mask)}) and three columns
+(x, y, and z); and \code{trans_units}.
 }
 \description{
 Made for obtaining voxel locations in 3D space from the subcortical metadata
 of CIFTI data: the volumetric mask, the transformation matrix and the
 spatial units.
+}
+\examples{
+mask <- array(FALSE, dim=c(91, 109, 91))
+mask[46, 64, 37] <- TRUE
+# The 2 mm MNI affine. This voxel is the origin.
+trans_mat <- rbind(c(-2,0,0,90), c(0,2,0,-126), c(0,0,2,-72), c(0,0,0,1))
+vox_locations(mask, trans_mat, "mm")
 }

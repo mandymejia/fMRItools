@@ -274,22 +274,34 @@ crop_vol <- function(x) {
 #'  spatial units.
 #'
 #' @param mask 3D logical mask
-#' @param trans_mat Transformation matrix from array indices to spatial
-#'  coordinates.
+#' @param trans_mat The \eqn{4 \times 4} affine transformation matrix from
+#'  array indices to spatial coordinates, e.g.
+#'  \code{xifti$meta$subcort$trans_mat}. As in the NIFTI and CIFTI formats, it
+#'  applies to zero-based indices: the coordinates of the voxel at
+#'  \code{mask[i,j,k]} are the first three entries of
+#'  \code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}.
 #' @param trans_units Units for the spatial coordinates (optional).
-#' @return A list: \code{coords} and \code{trans_units}.
+#' @return A list: \code{coords}, a matrix with one row per \code{TRUE} voxel
+#'  in \code{mask} (in the order of \code{which(mask)}) and three columns
+#'  (x, y, and z); and \code{trans_units}.
 #'
 #' @export
 #'
+#' @examples
+#' mask <- array(FALSE, dim=c(91, 109, 91))
+#' mask[46, 64, 37] <- TRUE
+#' # The 2 mm MNI affine. This voxel is the origin.
+#' trans_mat <- rbind(c(-2,0,0,90), c(0,2,0,-126), c(0,0,2,-72), c(0,0,0,1))
+#' vox_locations(mask, trans_mat, "mm")
 vox_locations <- function(mask, trans_mat, trans_units=NULL){
   # Argument checks.
-  stopifnot(dim(mask) == 3)
-  stopifnot(class(mask) == "logical")
-  stopifnot(dim(class(trans_mat)) == 2)
-  stopifnot(class(trans_mat) == "numeric")
-  stopifnot(dim(trans_mat)[1] == 4)
+  stopifnot(is.logical(mask), length(dim(mask)) == 3)
+  stopifnot(is.numeric(trans_mat), is.matrix(trans_mat), all(dim(trans_mat) == 4))
 
-  coords <- (cbind(which(mask, arr.ind=TRUE), 1) %*% trans_mat)[,seq(3)]
+  # Zero-based indices, with a column of ones for the translation.
+  ijk1 <- cbind(which(mask, arr.ind=TRUE) - 1, 1)
+  coords <- tcrossprod(ijk1, trans_mat)[,seq(3),drop=FALSE]
+  dimnames(coords) <- list(NULL, c("x", "y", "z"))
   list(coords = coords, trans_units = trans_units)
 }
 
