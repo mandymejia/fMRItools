@@ -16,5 +16,13 @@ expand_RPs <- function(RPs) {
   RPs <- as.matrix(RPs)
   stopifnot(is.numeric(RPs))
   diffs <- rbind(0, diff(RPs))
-  cbind(RPs, diffs, RPs^2, diffs^2)
+  out <- cbind(RPs, diffs, RPs^2, diffs^2)
+  # Unique column names, if `RPs` had column names.
+  if (!is.null(colnames(RPs))) {
+    colnames(out) <- paste0(
+      rep(colnames(RPs), 4),
+      rep(c("", "_d", "_sq", "_d_sq"), each=ncol(RPs))
+    )
+  }
+  out
 }
