@@ -166,7 +166,7 @@ plot_FC_gg <- function(
   }
 
   plt <- plt +
-    ggplot2::scale_x_continuous(breaks=nD-breaks+1, labels=rev(labs)) +
+    ggplot2::scale_x_continuous(breaks=breaks, labels=labs) +
     ggplot2::scale_y_continuous(breaks=rev(nD-breaks+1), labels=rev(labs)) +
     ggplot2::coord_equal(
       xlim=.5+c(-1-lim_expand-dw, nD+dw),
