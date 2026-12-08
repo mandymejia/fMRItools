@@ -127,8 +127,8 @@ as.matrix_ifti <- function(
       )
     }
     if (verbose) {cat("Masking NIFTI by removing locations with constant zero, NA, or NaN.\n")}
-    z <- array(x %in% c(0, NA, NaN), dim=dim(x))
-    mask <- !apply(z, seq(3), all)
+    # In the mask: voxels with at least one value that is not zero or missing.
+    mask <- rowSums(!is.na(x) & (x != 0), dims=3) > 0
     if (meta) {
       x_meta <- list(mask=mask, attributes=attributes(x))
     }
