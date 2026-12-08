@@ -146,7 +146,12 @@ infer_format_ifti <- function(BOLD, verbose=FALSE){
 #'
 #' @export
 infer_format_ifti_vec <- function(BOLD, verbose=FALSE){
-  BOLD <- as.list(BOLD)
+  # A single data object (matrix, array, "xifti", "gifti", "nifti") is one
+  #   input, not a collection of inputs: do not split it into its elements.
+  is_one <- !is.character(BOLD) && (
+    !is.list(BOLD) || is.data.frame(BOLD) || inherits(BOLD, c("xifti", "gifti"))
+  )
+  BOLD <- if (is_one) { list(BOLD) } else { as.list(BOLD) }
   Bformat <- lapply(BOLD, infer_format_ifti)
   Bformat <- unique(Bformat)
   if (length(Bformat)>1) {
