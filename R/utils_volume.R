@@ -82,12 +82,13 @@ sum_neighbors_vol <- function(arr, pad=0){
   arrPad <- pad_vol(arr, matrix(1, 3, 2), fill=pad)
   dPad <- dim(arrPad)
   # Look up, down, left, right, forward, behind (not diagonally)
-  arrPad[1:(dPad[1]-2),2:(dPad[2]-1),2:(dPad[3]-1)] +
-    arrPad[3:(dPad[1]),2:(dPad[2]-1),2:(dPad[3]-1)] +
-    arrPad[2:(dPad[1]-1),1:(dPad[2]-2),2:(dPad[3]-1)] +
-    arrPad[2:(dPad[1]-1),3:(dPad[2]),2:(dPad[3]-1)] +
-    arrPad[2:(dPad[1]-1),2:(dPad[2]-1),1:(dPad[3]-2)] +
-    arrPad[2:(dPad[1]-1),2:(dPad[2]-1),3:(dPad[3])]
+  # (`drop=FALSE` to keep all three dimensions if any is of size one.)
+  arrPad[1:(dPad[1]-2),2:(dPad[2]-1),2:(dPad[3]-1),drop=FALSE] +
+    arrPad[3:(dPad[1]),2:(dPad[2]-1),2:(dPad[3]-1),drop=FALSE] +
+    arrPad[2:(dPad[1]-1),1:(dPad[2]-2),2:(dPad[3]-1),drop=FALSE] +
+    arrPad[2:(dPad[1]-1),3:(dPad[2]),2:(dPad[3]-1),drop=FALSE] +
+    arrPad[2:(dPad[1]-1),2:(dPad[2]-1),1:(dPad[3]-2),drop=FALSE] +
+    arrPad[2:(dPad[1]-1),2:(dPad[2]-1),3:(dPad[3]),drop=FALSE]
 }
 
 #' Erode 3D mask
