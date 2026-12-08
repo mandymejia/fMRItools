@@ -140,15 +140,29 @@ noise_PCs <- function(
     
     noise_var[[ii]] <- x$d
     noise_vartotal[[ii]] <- sum(noise_var[[ii]])
+    # The number of PCs that exist: the numerical rank of the ROI data. (It
+    #   is at most the number of voxels, and at most the number of timepoints.)
+    #   Components past the rank have zero variance, and their scores are
+    #   arbitrary vectors, so they must not be used.
+    #   The tolerance is relative to the largest eigenvalue of `XXt`, whose
+    #   null eigenvalues are only zero up to machine precision.
+    ROI_rank <- sum(x$d > x$d[1] * 1e-10)
     if (noise_nPC[[ii]] < 1) {
       # Use enough PCs to explain the desired proportion of variance.
       noise_nPC[[ii]] <- min(
-        length(x$d),
+        ROI_rank,
         sum(cumsum(noise_var[[ii]]) < noise_vartotal[[ii]]*noise_nPC[[ii]]) + 1
       )
+    } else if (noise_nPC[[ii]] > ROI_rank) {
+      warning(
+        noise_nPC[[ii]], " PCs were requested for noise ROI ",
+        if (is.null(names(X_noise))) { ii } else { names(X_noise)[ii] },
+        ", but its data has rank ", ROI_rank, ". Using ", ROI_rank, " PCs."
+      )
+      noise_nPC[[ii]] <- ROI_rank
     }
-    PCs[[ii]] <- x$u[,seq(noise_nPC[[ii]]),drop=FALSE]
-    noise_var[[ii]] <- noise_var[[ii]][seq(noise_nPC[[ii]])]
+    PCs[[ii]] <- x$u[,seq_len(noise_nPC[[ii]]),drop=FALSE]
+    noise_var[[ii]] <- noise_var[[ii]][seq_len(noise_nPC[[ii]])]
   }
 
   list(PCs=PCs, var=noise_var, vartotal=noise_vartotal)
