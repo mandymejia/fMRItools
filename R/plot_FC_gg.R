@@ -104,11 +104,11 @@ plot_FC_gg <- function(
 
   # Limits
   if (!is.null(lim)) {
-    if (length(lim)==1) { lim <- c(if(min(mat[])>=0) {0} else {-lim}, lim) }
+    if (length(lim)==1) { lim <- c(if(min(mat, na.rm=TRUE)>=0) {0} else {-lim}, lim) }
     stopifnot(length(lim)==2)
   } else {
-    lim <- max(abs(c(mat[upper.tri(mat)], mat[lower.tri(mat)])))
-    lim <- c(if(min(mat[])>=0) {0} else {-lim}, lim)
+    lim <- max(abs(c(mat[upper.tri(mat)], mat[lower.tri(mat)])), na.rm=TRUE)
+    lim <- c(if(min(mat, na.rm=TRUE)>=0) {0} else {-lim}, lim)
   }
   #mat[] <- pmax(lim[1], pmin(lim[2], mat)) # scales::squish instead
 
