@@ -321,8 +321,10 @@ vox_locations <- function(mask, trans_mat, trans_units=NULL){
 unvec_vol <- function(dat, mask, fill=NA) {
 
   # Check that dat is a vector or matrix.
-  if (is.vector(dat) || is.factor(dat)) { dat <- matrix(dat, ncol=1) }
+  # (Not `is.vector`, which is `FALSE` for a vector with attributes.)
+  if (is.null(dim(dat))) { dat <- matrix(dat, ncol=1) }
   stopifnot(length(dim(dat)) == 2)
+  dat <- as.matrix(dat)
 
   # Check that mask is numeric {0, 1} or logical, and is 3D.
   if (is.numeric(mask)) {
@@ -338,11 +340,12 @@ unvec_vol <- function(dat, mask, fill=NA) {
   stopifnot(sum(mask) == nrow(dat))
 
   # Make volume and fill.
-  vol <- array(fill, dim=c(dim(mask), ncol(dat)))
-  for (ii in seq_len(ncol(dat))) {
-    vol[,,,ii][mask] <- dat[,ii]
-  }
-  if (ncol(dat)==1) { vol <- vol[,,,1] }
+  # Fill a voxels-by-measurements matrix in one assignment, then reshape it.
+  #   (Much faster than extracting and re-assigning each 3D volume.)
+  nM <- ncol(dat)
+  vol <- matrix(fill, nrow=length(mask), ncol=nM)
+  vol[which(mask),] <- dat
+  dim(vol) <- if (nM==1) { dim(mask) } else { c(dim(mask), nM) }
 
   vol
 }
