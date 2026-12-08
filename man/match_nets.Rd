@@ -29,8 +29,16 @@ all the other parcels.}
 brainstructures present in \code{A} (or in \code{B} if \code{A} is a matrix).}
 }
 \value{
-A numeric vector giving the indices of \code{B} networks that are the best
-matches for each network in \code{A}. \code{order(match_nets(A, B))} would give an
+A numeric vector with one entry for each network in \code{A}, giving
+the network in \code{B} that is its best match: the column index, if
+\code{B} is a matrix, or the value (key) of the parcel, if \code{B} is a
+parcellation. The entry is \code{NA} for a network in \code{A} that does
+not overlap with any network in \code{B}. If \code{A} is a parcellation,
+its networks are its unique values in increasing order (\code{NA}
+locations do not belong to any network, but a zero-valued parcel is a
+network like any other).
+
+\code{order(match_nets(A, B))} would give an
 indexing of \code{A} that rearranges its networks according to the order of
 networks in \code{B}.
 }

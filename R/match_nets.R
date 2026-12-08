@@ -25,8 +25,16 @@
 #'  \code{B} are CIFTI data. Default: \code{"existing"} to use the
 #'  brainstructures present in \code{A} (or in \code{B} if \code{A} is a matrix).
 #' 
-#' @return A numeric vector giving the indices of \code{B} networks that are the best
-#'  matches for each network in \code{A}. \code{order(match_nets(A, B))} would give an
+#' @return A numeric vector with one entry for each network in \code{A}, giving
+#'  the network in \code{B} that is its best match: the column index, if
+#'  \code{B} is a matrix, or the value (key) of the parcel, if \code{B} is a
+#'  parcellation. The entry is \code{NA} for a network in \code{A} that does
+#'  not overlap with any network in \code{B}. If \code{A} is a parcellation,
+#'  its networks are its unique values in increasing order (\code{NA}
+#'  locations do not belong to any network, but a zero-valued parcel is a
+#'  network like any other).
+#'
+#'  \code{order(match_nets(A, B))} would give an
 #'  indexing of \code{A} that rearranges its networks according to the order of
 #'  networks in \code{B}.
 #'
@@ -137,71 +145,63 @@ match_nets <- function(A, B="Yeo_7", B_zero_drop=TRUE, brainstructures="existing
     B[na_sums == ncol(B),] <- 0
   }
 
-  # One-hot encode, and handle `NA` values, in vector case.
-  ## A.
-  if (ncol(A) == 1 && all(c(A) == round(c(A)), na.rm=TRUE)) {
-    first_idx <- min(A, na.rm=TRUE)
-    first_drop <- FALSE
-
-    na_mask <- is.na(A)
-    if (any(na_mask)) {
-      first_drop <- TRUE
-      A[na_mask] <- first_idx - 1 # put `NA` in the drop level.
-    }
-
-    minA <- min(A)
-    if (minA < 1) {
-      # Warn users if A indices will shift, but don't discuss the temp drop level for NAs.
-      if (!(minA==0 && first_drop==TRUE)) {
-        message("Shifting indices of A by adding ", -minA+1-first_drop, " to each so the first index is 1.")
-      }
-      A <- as.numeric(A) -minA+1
-      idx2 <- sort(unique(A))
-      if (first_drop) { idx2 <- idx2[-1] }
-      if (!(minA==0 && first_drop==TRUE)) {
-        if (any(diff(idx2) > 1)) {
-          message("The new indices are: ", paste(idx2, collapse=", "))
-        }
-      }
-    }
-    A <- diag(max(A))[A, ] > 0 # the one-hot matrix. yes, this works!
-    if (first_drop) {
-      A <- A[,-1]
-    }
-  }
-
-  ## B.
-  ## Different than A in that any index shifting is handled silently.
-  temp_shift <- 0
-  if (ncol(B) == 1 && all(c(B) == round(c(B)), na.rm=TRUE)) {
-    first_idx <- min(B, na.rm=TRUE)
-    first_drop <- FALSE
-
-    if (first_idx == 0 && B_zero_drop) {
-      first_drop <- TRUE
-      first_idx <- 1
-    }
-
-    na_mask <- is.na(B)
-    if (any(na_mask)) {
-      first_drop <- TRUE
-      B[na_mask] <- first_idx - 1 # put `NA` in the drop level.
-    }
-
-    minB <- min(B)
-    if (minB < 1) {
-      temp_shift <- -minB+1 # quietly shift, but will return indices w/ original values
-      B <- as.numeric(B) + temp_shift
-    }
-    B <- diag(max(B))[B, ] > 0 # the one-hot matrix. yes, this works!
-    if (first_drop) {
-      B <- B[,-1]
-      temp_shift <- temp_shift - 1
-    }
-  }
-
   if (nrow(A) != nrow(B)) { stop("`A` has ", nrow(A), " rows but `B` has ", nrow(B), " rows.") }
-  dice_mat <- dice_coef(A, B)
-  best_match <- apply(dice_mat, 1, which.max)
-  best_match - temp_shift
+
+  # A single column of integers is a parcellation: each unique value is a
+  #   network. (`NA` locations belong to no network.) Otherwise, each column is
+  #   a network.
+  is_parc <- function(x) { ncol(x) == 1 && all(c(x) == round(c(x)), na.rm=TRUE) }
+
+  ## A. Its networks are its unique values, in increasing order.
+  A_keys <- NULL
+  if (is_parc(A)) {
+    A <- c(A)
+    A_keys <- sort(unique(A))
+    if (length(A_keys) == 0) { stop("`A` is all `NA`.") }
+    if (!identical(as.numeric(A_keys), as.numeric(seq_along(A_keys)))) {
+      message(
+        "The networks of `A` are its unique values in increasing order: ",
+        paste(A_keys, collapse=", "), "."
+      )
+    }
+  }
+
+  ## B. Like A, but the zero level can be dropped, and the matches are
+  ##  reported using the values (keys) of `B`.
+  B_keys <- NULL
+  if (is_parc(B)) {
+    B <- c(B)
+    B_keys <- sort(unique(B))
+    if (B_zero_drop && length(B_keys) > 0 && B_keys[1] == 0) { B_keys <- B_keys[-1] }
+    if (length(B_keys) == 0) { stop("`B` does not have any networks.") }
+  }
+
+  # Dice coefficient between each network in A (rows) and in B (columns).
+  if (!is.null(A_keys) && !is.null(B_keys)) {
+    # Two parcellations: count the overlaps with a contingency table, instead
+    #   of with dense locations-by-networks indicator matrices.
+    A <- factor(A, levels=A_keys); B <- factor(B, levels=B_keys)
+    overlap <- unclass(table(A, B))
+    dice_mat <- 2 * overlap / outer(c(table(A)), c(table(B)), "+")
+  } else {
+    # Indicator (one-hot) matrix for a parcellation.
+    one_hot <- function(x, keys) {
+      x <- outer(x, keys, "==")
+      x[is.na(x)] <- FALSE
+      x
+    }
+    if (!is.null(A_keys)) { A <- one_hot(A, A_keys) }
+    if (!is.null(B_keys)) { B <- one_hot(B, B_keys) }
+    dice_mat <- dice_coef(A, B)
+  }
+
+  # The best match for each network in A, or `NA` if it does not overlap with
+  #   any network in B.
+  best_match <- rep(NA_integer_, nrow(dice_mat))
+  #   (For continuous maps the Dice coefficients can be negative, so "no
+  #   overlap" is all coefficients being exactly zero.)
+  has_match <- rowSums(dice_mat != 0, na.rm=TRUE) > 0
+  best_match[has_match] <- apply(dice_mat[has_match,,drop=FALSE], 1, which.max)
+  if (!is.null(B_keys)) { best_match <- B_keys[best_match] }
+  as.numeric(best_match)
 }
