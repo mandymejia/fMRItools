@@ -203,17 +203,27 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
           }
           ROI_noise[[ii]] <- read_nifti(ROI_noise[[ii]])
         }
-        if (is.matrix(ROI_noise[[ii]])) { 
+        # A matrix is either a mask for single-slice data (I x J), or the
+        #   noise ROI data itself (T x V_noise). Only the mask is made 3D.
+        if (is.matrix(ROI_noise[[ii]]) && (dim(X)[3] == 1) && all(dim(ROI_noise[[ii]]) == dim(X)[1:2])) {
           ROI_noise[[ii]] <- array(ROI_noise[[ii]], dim=c(dim(ROI_noise[[ii]]), 1))
         }
-        if (is.array(ROI_noise[[ii]])) {
+        if (is.array(ROI_noise[[ii]]) && !is.matrix(ROI_noise[[ii]])) {
           stopifnot(all(dim(ROI_noise[[ii]]) == dim(X)[1:3]))
           ROI_noise[[ii]][,,] <- as.logical(ROI_noise[[ii]]) * 1
           ROI_noise[[ii]] <- erode_mask_vol(ROI_noise[[ii]], noise_erosion[[ii]], c(-1, 0, NA, NaN))
           X_noise[[ii]] <- t(matrix(X[ROI_noise[[ii]] > 0], ncol=T_))
 
         } else if (is.matrix(ROI_noise[[ii]])) {
-          stopifnot(nrow(ROI_noise[[ii]]) == T_)
+          if (nrow(ROI_noise[[ii]]) != T_) {
+            stop(
+              "The `ROI_noise` entry ", names(ROI_noise)[ii], " is a matrix, ",
+              "so it should be noise ROI data with ", T_, " rows (timepoints), ",
+              "but it has ", nrow(ROI_noise[[ii]]), " rows. (Or for a mask, ",
+              "provide an array with the same dimensions as the first three ",
+              "dimensions of `X`.)"
+            )
+          }
           X_noise[[ii]] <- ROI_noise[[ii]]; ROI_noise[ii] <- list(NULL)
         } else {
           stop(
