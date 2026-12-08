@@ -99,8 +99,6 @@ dual_reg <- function(
     # [NOTE]: could add scale_sm_xifti_mask
   ))
 
-  nT <- ncol(BOLD) # scrubbing and `drop_first`
-
   # Center each group IC across space. (Used to be a function argument.)
   GICA <- colCenter(GICA)
 

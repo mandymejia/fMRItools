@@ -88,7 +88,7 @@ dual_reg_parc <- function(
     # [NOTE]: could add scale_sm_xifti_mask
   ))
   
-  nT <- ncol(BOLD) # scrubbing and `drop_first`
+  nT <- nrow(BOLD) # `BOLD` is now TxV. Fewer rows after scrubbing and `drop_first`.
 
   # Estimate A (parcel timeseries).
   # Neccesary to temporarily center BOLD (like in standard dual regression since there is no intecept)
