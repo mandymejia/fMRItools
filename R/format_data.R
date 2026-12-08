@@ -73,7 +73,7 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
   # ROI_data
   if (is.null(ROI_data)) {
     if (X_type == "volume") {
-      ROI_data <- X[,,,1] > Inf
+      ROI_data <- array(FALSE, dim=dim(X)[1:3])
     } else {
       ROI_data <- rep(FALSE, V_)
     }
