@@ -340,6 +340,12 @@ norm_BOLD <- function(
     scale_meas <- scale_FUN(BOLD)
   }
 
+  if (anyNA(scale_meas)) {
+    stop(
+      sum(is.na(scale_meas)), " locations have a missing scaling measure. ",
+      "Locations with missing values should be masked prior to `norm_BOLD`."
+    )
+  }
   if (mean(scale_meas, na.rm=TRUE) < 1e-8) {
     stop("Estimated mean scale is near zero. ",
       "Set `scale_by = 'none'` or provide non-centered data.")
