@@ -61,15 +61,16 @@ carpetplot <- function(
   if (center | scale) { x <- scale(x, center=center, scale=scale) }
 
   # Orient correctly for `image`
-  x <- x[,seq(ncol(x), 1)]
+  x <- x[,seq(ncol(x), 1),drop=FALSE]
 
   # Clamp to quantile cutoffs.
   if (!is.null(qcut)) {
     qcut <- as.numeric(qcut)
     if (qcut > 1e-8) {
       stopifnot(qcut < .49)
-      x[x < quantile(x, qcut)] <- quantile(x, qcut)
-      x[x > quantile(x, 1-qcut)] <- quantile(x, 1-qcut)
+      # (Missing values are ignored, and left as they are: not colored.)
+      qlim <- quantile(x, c(qcut, 1-qcut), na.rm=TRUE)
+      x[] <- pmin(pmax(x, qlim[1]), qlim[2])
     }
   }
 
@@ -87,6 +88,8 @@ carpetplot <- function(
     }
 
     switch(ftype, png=grDevices::png, pdf=grDevices::pdf)(fname, ...)
+    # Close the file even if plotting fails.
+    on.exit(grDevices::dev.off(), add=TRUE)
   }
 
   graphics::image(
@@ -94,10 +97,6 @@ carpetplot <- function(
     axes=FALSE, frame.plot = FALSE, xlab="", ylab="", ann=FALSE, 
     useRaster=TRUE, col=colors
   )
-
-  if (!is.null(fname)) { 
-    grDevices::dev.off()
-  }
 
   invisible(NULL)
 }
@@ -143,14 +142,19 @@ carpetplot_stack <- function(x_list, center=TRUE, scale=FALSE, qcut=.1, match_sc
     if (qcut > 1e-8) {
       stopifnot(qcut < .49)
       for (ii in seq(length(x_list))) {
-        x_list[[ii]][x_list[[ii]] < quantile(x_list[[ii]], qcut)] <- quantile(x_list[[ii]], qcut)
-        x_list[[ii]][x_list[[ii]] > quantile(x_list[[ii]], 1-qcut)] <- quantile(x_list[[ii]], 1-qcut)
+        qlim <- quantile(x_list[[ii]], c(qcut, 1-qcut), na.rm=TRUE)
+        x_list[[ii]][] <- pmin(pmax(x_list[[ii]], qlim[1]), qlim[2])
       }
     }
   }
 
   if (match_scale) {
-    scale_cp <- function(x){ q <- min(x[]); x[] <- (x[]-q)/(max(x[]) - q); x }
+    scale_cp <- function(x){
+      q <- min(x, na.rm=TRUE); r <- max(x, na.rm=TRUE) - q
+      # (A constant matrix is set to zero, rather than dividing by zero.)
+      x[] <- if (r > 0) { (x[]-q)/r } else { x[] - q }
+      x
+    }
     x_list <- lapply(x_list, scale_cp)
   }
   xmax <- max(vapply(x_list, max, 0, na.rm=TRUE), na.rm=TRUE)
