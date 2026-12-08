@@ -27,12 +27,22 @@ bandstop_filter <- function(X, TR, f1, f2, Rs=20){
     stop("Package \"gsignal\" needed for bandstop filter.", call. = FALSE)
   }
 
-  if (is.null(dim(X))) { X <- as.matrix(X) }
+  # Plain numeric matrix. (A vector is one timeseries. Also handles a
+  #   data.frame, and drops the attributes of a "ts" object.)
+  X <- as.matrix(X)
+  stopifnot(is.numeric(X))
+  X <- matrix(as.numeric(X), nrow=nrow(X), dimnames=dimnames(X))
   stopifnot(nrow(X)>5)
   stopifnot(is_posNum(TR))
   stopifnot(is_posNum(f1))
   stopifnot(is_posNum(f2))
   stopifnot(f1 < f2)
+  if (f2 >= 1/(2*TR)) {
+    stop(
+      "`f2` (", f2, " Hz) must be less than the Nyquist frequency, ",
+      "1/(2*TR) = ", signif(1/(2*TR), 4), " Hz."
+    )
+  }
 
   nf <- c(f1, f2) * TR * 2
   nfilt <- gsignal::cheby2(2, Rs=Rs, w=nf, type="stop")
