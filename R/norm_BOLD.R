@@ -12,6 +12,13 @@
 #'  Nuisance regression is performed in a simultaneous regression with any spike
 #'  regressors from \code{scrub} and DCT bases from \code{hpf}.
 #'
+#'  The nuisance regressors do not need to be centered, and \code{nuisance}
+#'  does not need to include an intercept: an intercept is always included in
+#'  the regression, and each nuisance regressor is centered (on its mean
+#'  across the volumes which are not dropped or scrubbed) so that the
+#'  intercept estimate is the level of the BOLD signal at the average value of
+#'  the nuisance regressors.
+#'
 #'  Note that the nuisance matrix should be provided with timepoints matching
 #'  the original \code{BOLD} irregardless of \code{drop_first}.
 #'  Nuisance matrices will be truncated automatically if \code{drop_first>0}.
@@ -210,9 +217,11 @@ norm_BOLD <- function(
   }
 
   # `nuisance` (input regressors)
+  nuis_cols <- NULL
   if (!is.null(nuisance)) {
     stopifnot(is.numeric(nuisance) && is.matrix(nuisance) && nrow(nuisance)==nT)
     if (ncol(nuisance) > 0) {
+      nuis_cols <- ncol(big_nmat) + seq_len(ncol(nuisance))
       big_nmat <- add_to_nuis(nuisance, big_nmat)
     }
   }
@@ -228,6 +237,22 @@ norm_BOLD <- function(
     LP_sigma <- 1 / (18 * lpf * TR)
     BOLD <- t(fsl_bptf(t(BOLD), HP_sigma=NULL, LP_sigma=LP_sigma))
     big_nmat <- fsl_bptf(big_nmat, HP_sigma=NULL, LP_sigma=LP_sigma)
+  }
+
+  ### Center the `nuisance` regressors. ----------------------------------------
+  # The intercept of the regression is the fitted value where every other
+  #   regressor is zero. If a `nuisance` regressor is not centered (e.g. the
+  #   global signal, or a raw motion parameter) zero is outside its range, so
+  #   the intercept would be an extrapolation which can be far from the mean of
+  #   the data. Centering it makes the intercept the fitted value at the
+  #   regressor's mean. The residuals are not affected, since the column space
+  #   of the design is the same. The mean is taken over the volumes which are
+  #   not scrubbed, because the regression is fit only to those.
+  if (!is.null(nuis_cols)) {
+    keep <- if (is.null(scrub)) { seq_len(nT) } else { setdiff(seq_len(nT), scrub) }
+    big_nmat[,nuis_cols] <- big_nmat[,nuis_cols,drop=FALSE] - rep(
+      colMeans(big_nmat[keep,nuis_cols,drop=FALSE]), each=nT
+    )
   }
 
   ### Do the regression. -------------------------------------------------------

@@ -34,6 +34,13 @@ BOLD session. Default: \code{0}.}
 Nuisance regression is performed in a simultaneous regression with any spike
 regressors from \code{scrub} and DCT bases from \code{hpf}.
 
+The nuisance regressors do not need to be centered, and \code{nuisance}
+does not need to include an intercept: an intercept is always included in
+the regression, and each nuisance regressor is centered (on its mean
+across the volumes which are not dropped or scrubbed) so that the
+intercept estimate is the level of the BOLD signal at the average value of
+the nuisance regressors.
+
 Note that the nuisance matrix should be provided with timepoints matching
 the original \code{BOLD} irregardless of \code{drop_first}.
 Nuisance matrices will be truncated automatically if \code{drop_first>0}.}
