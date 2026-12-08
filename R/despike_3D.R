@@ -53,20 +53,29 @@ despike_3D.qreg <- function(Yt, basis=NULL){
 
 #' 3dDespike from AFNI, step 1 (least-squares fit; AFNI's "NEW" method)
 #' 
-#' First, outliers are removed in a simple way: each point is compared to the
+#' First, outliers are removed in a simple way
+#'  (\code{despike_3D.prefilter}): each point is compared to the
 #'  median of the 9 values in the window containing it (the window is kept
 #'  within the series at the ends), and replaced by that median if it differs
 #'  by more than 6.789 times the median over time of the windows' MADs. Then
-#'  the reference functions are fit to the modified data by least squares.
+#'  the reference functions are fit to the modified data by least squares
+#'  (\code{despike_3D.fit_NEW}).
 #' 
 #' @param Yt The data vector.
 #' @param basis The \code{\link{despike_3D.basis}}.
 #' 
-#' @return The fitted values.
+#' @return For \code{despike_3D.prefilter}, the data vector with the outliers
+#'  replaced. For \code{despike_3D.fit_NEW}, the fitted values.
 #' @keywords internal
 despike_3D.fit_NEW <- function(Yt, basis){
+  stopifnot(nrow(basis) == length(Yt))
+  as.numeric(stats::lm.fit(basis, despike_3D.prefilter(Yt))$fitted.values)
+}
+
+#' @rdname despike_3D.fit_NEW
+#' @keywords internal
+despike_3D.prefilter <- function(Yt){
   nT <- length(Yt)
-  stopifnot(nrow(basis) == nT)
 
   z <- Yt
   if (nT >= 9) {
@@ -88,7 +97,7 @@ despike_3D.fit_NEW <- function(Yt, basis){
     }
   }
 
-  as.numeric(stats::lm.fit(basis, z)$fitted.values)
+  z
 }
 
 #' 3dDespike from AFNI, step 2
@@ -164,7 +173,12 @@ despike_3D.interpolate <- function(Yt, fit, c1=2.5, c2=4, localedit=FALSE){
 #'  Not implemented: AFNI's \code{-NEW25} and \code{-ignore} options, and
 #'  voxel masking.
 #' 
-#' @param Yt The data vector (at least 15 time points).
+#' @param Yt The data: a numeric vector (one time series), or a \eqn{T \times V}
+#'  numeric matrix (one time series per column, each despiked separately). At
+#'  least 15 time points are required. To despike many time series, provide
+#'  them together as a matrix rather than one at a time: with the
+#'  \code{"NEW"} method the curve is then fit to all of them at once, which is
+#'  much faster.
 #' @param c1 spike threshold (AFNI's \code{-cut}). Default: \code{2.5}. Must be
 #'  at least \code{1}.
 #' @param c2 upper range of the acceptable deviation from the fit. Default: 
@@ -183,7 +197,7 @@ despike_3D.interpolate <- function(Yt, fit, c1=2.5, c2=4, localedit=FALSE){
 #'  (at most 50 for the \code{"OLD"} method). Ignored if \code{basis} is
 #'  provided.
 #' 
-#' @return The despiked data vector.
+#' @return The despiked data, with the same dimensions as \code{Yt}.
 #'
 #' @references
 #'  Cox RW (1996). AFNI: software for analysis and visualization of functional
@@ -198,6 +212,9 @@ despike_3D.interpolate <- function(Yt, fit, c1=2.5, c2=4, localedit=FALSE){
 #' y <- rnorm(99) + cos(seq(99)/15)*3
 #' y[20] <- 20
 #' despike_3D(y, method="NEW")
+#' # Several time series at once: a T x V matrix.
+#' Y <- cbind(y, rnorm(99))
+#' dim(despike_3D(Y, method="NEW"))
 #' if (requireNamespace("quantreg", quietly=TRUE)) {
 #'  despike_3D(y)
 #' }
@@ -208,8 +225,14 @@ despike_3D <- function(
   method=c("auto", "OLD", "NEW"), localedit=FALSE, corder=NULL){
 
   stopifnot(is.numeric(Yt), !anyNA(Yt))
-  Yt <- as.numeric(Yt)
-  nT <- length(Yt)
+  # Work with a T x V matrix: one time series per column.
+  Yt_is_mat <- is.matrix(Yt)
+  if (!Yt_is_mat) {
+    if (length(dim(Yt)) > 2) { stop("`Yt` should be a vector, or a T x V matrix.") }
+    Yt <- matrix(as.numeric(Yt), ncol=1)
+  }
+  storage.mode(Yt) <- "double"
+  nT <- nrow(Yt)
   if (nT < 15) { stop("Need at least 15 time points to despike.") }
   stopifnot(is_1(c1), is_1(c2), is_1(localedit, "logical"))
   if (c1 < 1 || c2 < c1 + 0.5) { stop("Require `c1 >= 1` and `c2 >= c1 + 0.5`.") }
@@ -227,11 +250,23 @@ despike_3D <- function(
   }
   stopifnot(nrow(basis) == nT)
 
-  fit <- if (method == "NEW") {
-    despike_3D.fit_NEW(Yt, basis)
+  # Step 1: fit the curve to each time series.
+  if (method == "NEW" && ncol(Yt) > 1) {
+    # The least-squares fit uses the same basis for every time series, so
+    #   factor it once and fit all of them together.
+    Qb <- hat_Q(basis)
+    fit <- Qb %*% crossprod(Qb, apply(Yt, 2, despike_3D.prefilter))
+  } else if (method == "NEW") {
+    # (For one time series, forming `Qb` would cost more than the fit.)
+    fit <- as.matrix(despike_3D.fit_NEW(Yt[,1], basis))
   } else {
-    as.numeric(stats::fitted(despike_3D.qreg(Yt, basis)))
+    fit <- apply(Yt, 2, function(y){ as.numeric(stats::fitted(despike_3D.qreg(y, basis))) })
   }
 
-  despike_3D.interpolate(Yt, fit, c1, c2, localedit)
+  # Step 2: edit the outliers of each time series.
+  for (vv in seq_len(ncol(Yt))) {
+    Yt[,vv] <- despike_3D.interpolate(Yt[,vv], fit[,vv], c1, c2, localedit)
+  }
+
+  if (Yt_is_mat) { Yt } else { c(Yt) }
 }

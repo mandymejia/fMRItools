@@ -15,7 +15,12 @@ despike_3D(
 )
 }
 \arguments{
-\item{Yt}{The data vector (at least 15 time points).}
+\item{Yt}{The data: a numeric vector (one time series), or a \eqn{T \times V}
+numeric matrix (one time series per column, each despiked separately). At
+least 15 time points are required. To despike many time series, provide
+them together as a matrix rather than one at a time: with the
+\code{"NEW"} method the curve is then fit to all of them at once, which is
+much faster.}
 
 \item{c1}{spike threshold (AFNI's \code{-cut}). Default: \code{2.5}. Must be
 at least \code{1}.}
@@ -41,7 +46,7 @@ Default: \code{FALSE}.}
 provided.}
 }
 \value{
-The despiked data vector.
+The despiked data, with the same dimensions as \code{Yt}.
 }
 \description{
 Identify and interpolate outliers. See
@@ -59,6 +64,9 @@ voxel masking.
 y <- rnorm(99) + cos(seq(99)/15)*3
 y[20] <- 20
 despike_3D(y, method="NEW")
+# Several time series at once: a T x V matrix.
+Y <- cbind(y, rnorm(99))
+dim(despike_3D(Y, method="NEW"))
 if (requireNamespace("quantreg", quietly=TRUE)) {
  despike_3D(y)
 }

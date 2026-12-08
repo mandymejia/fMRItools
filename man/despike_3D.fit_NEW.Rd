@@ -2,9 +2,12 @@
 % Please edit documentation in R/despike_3D.R
 \name{despike_3D.fit_NEW}
 \alias{despike_3D.fit_NEW}
+\alias{despike_3D.prefilter}
 \title{3dDespike from AFNI, step 1 (least-squares fit; AFNI's "NEW" method)}
 \usage{
 despike_3D.fit_NEW(Yt, basis)
+
+despike_3D.prefilter(Yt)
 }
 \arguments{
 \item{Yt}{The data vector.}
@@ -12,13 +15,16 @@ despike_3D.fit_NEW(Yt, basis)
 \item{basis}{The \code{\link{despike_3D.basis}}.}
 }
 \value{
-The fitted values.
+For \code{despike_3D.prefilter}, the data vector with the outliers
+replaced. For \code{despike_3D.fit_NEW}, the fitted values.
 }
 \description{
-First, outliers are removed in a simple way: each point is compared to the
+First, outliers are removed in a simple way
+(\code{despike_3D.prefilter}): each point is compared to the
 median of the 9 values in the window containing it (the window is kept
 within the series at the ends), and replaced by that median if it differs
 by more than 6.789 times the median over time of the windows' MADs. Then
-the reference functions are fit to the modified data by least squares.
+the reference functions are fit to the modified data by least squares
+(\code{despike_3D.fit_NEW}).
 }
 \keyword{internal}
