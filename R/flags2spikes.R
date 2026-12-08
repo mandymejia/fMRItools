@@ -16,6 +16,7 @@
 #' @export
 flags2spikes <- function(flags, n_time){
   stopifnot(is_posNum(n_time) && n_time==round(n_time))
+  if (is.null(flags)) { flags <- integer(0) } # no flags
   if (is.logical(flags)) {
     stopifnot(length(flags) == n_time, !anyNA(flags))
     flags <- which(flags)
