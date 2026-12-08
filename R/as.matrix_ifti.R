@@ -83,7 +83,7 @@ as.matrix_ifti <- function(
       x <- do.call(ciftiTools::read_cifti, c(list(x), x_readArgs))
     }
     if (sortSub && !is.null(x$data$subcort)) {
-      x$data$subcort <- x$data$subcort[order(x$meta$subcort$labels),]
+      x$data$subcort <- x$data$subcort[order(x$meta$subcort$labels),,drop=FALSE]
     }
     if (meta) {
       x_meta <- c(
