@@ -9,15 +9,23 @@ dct_bases(T_, n, idx = NULL)
 \arguments{
 \item{T_}{Length of timeseries}
 
-\item{n}{Number of cosine bases (indices \code{1:n}). Ignored if \code{idx}
-is provided.}
+\item{n}{Number of cosine bases (indices \code{1:n}), at most \code{T_ - 1}.
+Ignored if \code{idx} is provided.}
 
 \item{idx}{Optional integer vector of specific basis indices to compute
-(each in \code{1:T_}). Avoids building the full \eqn{T \times T} matrix.}
+(each in \code{1:(T_-1)}). Avoids building the full matrix of bases.}
 }
 \value{
 Matrix with cosine bases along columns
 }
 \description{
 https://en.wikipedia.org/wiki/Discrete_cosine_transform "DCT II"
+}
+\details{
+Basis \eqn{k} is \eqn{\cos(\pi k (t - 1/2) / T)} for \eqn{t = 1, \dots, T}.
+There are \eqn{T-1} bases, \eqn{k = 1, \dots, T-1}. They are orthogonal to
+each other and to the constant (the \eqn{k=0} term, which is not included
+here), and each has a sum of squares of \eqn{T/2}. Together with the
+constant they span all timeseries of length \eqn{T}, so there is no basis
+for \eqn{k = T}: the formula is zero at every timepoint.
 }

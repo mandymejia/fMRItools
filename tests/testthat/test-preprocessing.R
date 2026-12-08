@@ -80,8 +80,17 @@ test_that("dct_bases matches the DCT-II formula and supports `idx`", {
   expect_lt(max(abs(G - diag(diag(G)))), 1e-10)
 
   expect_equal(dct_bases(T_, idx=c(2, 7)), B[, c(2, 7)])
-  expect_equal(dct_bases(8, 8)[,8], rep(c(2/pi, -2/pi), 4)) # last index special case
 
+  # All T-1 bases are orthogonal to each other and to the constant, and with
+  #   the constant they have full rank.
+  Ball <- cbind(1, dct_bases(8, 7))
+  G <- crossprod(Ball)
+  expect_lt(max(abs(G - diag(diag(G)))), 1e-10)
+  expect_equal(qr(Ball)$rank, 8)
+
+  # Index T_ is not a basis (the cosine is zero at every timepoint).
+  expect_error(dct_bases(8, 8))
+  expect_error(dct_bases(8, idx=8))
   expect_error(dct_bases(10, 11))
   expect_error(dct_bases(10, 0))
 })
@@ -103,7 +112,7 @@ test_that("temporal_filter (DCT) high-pass, low-pass, and band-pass", {
   fast <- dct_basis_k(T_, 180)
   X <- cbind(5*slow + mid, mid + fast, 3 + mid, 5*slow + mid + fast)
 
-  # hpf = .02 Hz -> 8 bases; lpf = .4 Hz -> bases 160, ..., 200.
+  # hpf = .02 Hz -> 8 bases; lpf = .4 Hz -> bases 160, ..., 199.
   expect_equal(
     unname(temporal_filter(X, TR, hpf=.02)),
     unname(cbind(mid, mid + fast, mid, mid + fast))
@@ -124,7 +133,7 @@ test_that("temporal_filter (DCT) high-pass, low-pass, and band-pass", {
   expect_equal(dim(nm), c(T_, 8))
   expect_equal(unname(nm), dct_bases(T_, 8))
   expect_true(all(grepl(" Hz$", colnames(nm))))
-  expect_equal(ncol(temporal_filter(T_, TR, hpf=.02, lpf=.4)), 8 + 41)
+  expect_equal(ncol(temporal_filter(T_, TR, hpf=.02, lpf=.4)), 8 + 40)
 })
 
 test_that("temporal_filter handles edge cases and invalid input", {

@@ -2,11 +2,18 @@
 #'
 #' https://en.wikipedia.org/wiki/Discrete_cosine_transform "DCT II"
 #'
+#' Basis \eqn{k} is \eqn{\cos(\pi k (t - 1/2) / T)} for \eqn{t = 1, \dots, T}.
+#'  There are \eqn{T-1} bases, \eqn{k = 1, \dots, T-1}. They are orthogonal to
+#'  each other and to the constant (the \eqn{k=0} term, which is not included
+#'  here), and each has a sum of squares of \eqn{T/2}. Together with the
+#'  constant they span all timeseries of length \eqn{T}, so there is no basis
+#'  for \eqn{k = T}: the formula is zero at every timepoint.
+#'
 #' @param T_ Length of timeseries
-#' @param n Number of cosine bases (indices \code{1:n}). Ignored if \code{idx}
-#'  is provided.
+#' @param n Number of cosine bases (indices \code{1:n}), at most \code{T_ - 1}.
+#'  Ignored if \code{idx} is provided.
 #' @param idx Optional integer vector of specific basis indices to compute
-#'  (each in \code{1:T_}). Avoids building the full \eqn{T \times T} matrix.
+#'  (each in \code{1:(T_-1)}). Avoids building the full matrix of bases.
 #'
 #' @return Matrix with cosine bases along columns
 #'
@@ -16,18 +23,18 @@ dct_bases <- function(T_, n, idx=NULL){
   stopifnot(is_posNum(T_))
   if (is.null(idx)) {
     stopifnot(is_posNum(n))
-    stopifnot(n <= T_)
+    if (n > T_ - 1) {
+      stop("There are only `T_ - 1` DCT bases (", T_ - 1, "), other than the constant.")
+    }
     idx <- seq_len(floor(n))
   }
-  stopifnot(is.numeric(idx), all(idx >= 1), all(idx <= T_))
+  stopifnot(is.numeric(idx), all(idx >= 1))
+  if (any(idx > T_ - 1)) {
+    stop("`idx` must be in `1:(T_-1)`: there are only `T_ - 1` DCT bases, other than the constant.")
+  }
 
   tt <- (seq_len(T_) - 1/2) / T_
-  b <- cos(pi * outer(tt, idx))
-  last <- idx >= T_
-  if (any(last)) {
-    b[, last] <- rep(c(2/pi, -2/pi), length.out=T_) # cosine formula seems to break for this case.
-  }
-  b
+  cos(pi * outer(tt, idx))
 }
 
 #' DCT and frequency conversion
@@ -152,8 +159,11 @@ temporal_filter <- function(
 
   # DCT ------------------------------------------------------------------------
   if (method == "DCT") {
-    # Get vector of frequencies associated with each DCT basis.
-    # 0 and T+1 values used to add opt to skip filtering, or raising error.
+    # Get vector of frequencies associated with each DCT basis index.
+    # The bases are indices 1 to T-1. Index 0 is the constant. Index T is the
+    #   Nyquist frequency, at which the cosine is zero at every timepoint, so
+    #   it is not a basis. Indices 0, T and T+1 are included here to detect
+    #   cutoffs at which to skip filtering or raise an error.
     freq_exp <- dct_convert(T_, TR, n=seq(0, T_+1)) 
 
     # Initialize nuisance matrix.
@@ -162,14 +172,15 @@ temporal_filter <- function(
 
     # Collect DCT HPF bases.
     if (!is.null(hpf)) {
-      hpf_idx <- which.min(abs(freq_exp - hpf)) - 1 # 0 or T_: skip/error
+      hpf_idx <- which.min(abs(freq_exp - hpf)) - 1 # 0: skip. T_+1: error
       if (hpf_idx == 0) {
         if (verbose) { cat("0 bases for HPF (after rounding).\n") }
       } else if (hpf_idx == T_+1) {
         stop("`hpf` is too high.")
       } else {
+        # The intercept and all T-1 bases span everything.
+        if (hpf_idx >= T_-1) { warning("No DOF left."); hpf_idx <- T_-1 }
         if (verbose) { cat(hpf_idx, "bases for HPF.\n") }
-        if (hpf_idx == T_) { warning("No DOF left.") }
         nmat_hpf <- dct_bases(T_, idx=seq_len(hpf_idx))
         colnames(nmat_hpf) <- paste(round(freq_exp[1+seq_len(hpf_idx)], 4), "Hz")
         nmat <- cbind(nmat, nmat_hpf)
@@ -178,7 +189,7 @@ temporal_filter <- function(
 
     # Collect the DCT LPF bases.
     if (!is.null(lpf)) {
-      lpf_idx <- which.min(abs(freq_exp - lpf)) - 1 # 0 or T_: error/skip
+      lpf_idx <- which.min(abs(freq_exp - lpf)) - 1 # 0: error. T_ or T_+1: skip
       # Check redundancy with hpf.
       if (!is.null(hpf)) {
         if (hpf_idx > 0 && lpf_idx == hpf_idx) {
@@ -190,12 +201,12 @@ temporal_filter <- function(
       }
       if (lpf_idx == 0) {
         stop("`lpf` is too low.")
-      } else if (lpf_idx == T_+1) {
+      } else if (lpf_idx >= T_) {
         if (verbose) { cat("0 bases for LPF (after rounding).\n") }
       } else {
-        if (verbose) { cat(T_ - lpf_idx + 1, "bases for LPF.\n") }
+        if (verbose) { cat(T_ - lpf_idx, "bases for LPF.\n") }
         if (lpf_idx == 1) { warning("No DOF left.") }
-        lpf_seq <- seq(lpf_idx, T_)
+        lpf_seq <- seq(lpf_idx, T_-1)
         nmat_lpf <- dct_bases(T_, idx=lpf_seq)
         colnames(nmat_lpf) <- paste(round(freq_exp[1+lpf_seq], 4), "Hz")
         nmat <- cbind(nmat, nmat_lpf)
