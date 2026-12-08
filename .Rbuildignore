@@ -6,9 +6,11 @@
 ^vignettes$
 ^LICENSE\.md$
 ^CRAN-RELEASE$
-^cran-comments\.md
+^cran-comments\.md$
 ^CRAN-SUBMISSION$
 ^tests/testWithData$
 ^codecov\.yml$
-^R/harmonize\.R$
 ^dev$
+^tests/run_fMRItools_tests\.R$
+^\.\.Rcheck$
+^\.DS_Store$

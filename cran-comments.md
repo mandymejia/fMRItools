@@ -13,4 +13,7 @@
 
 ## Tests
 
-Passes all the tests in `tests/run_fMRItools_tests.R`
+Passes all the tests in `tests/testthat`, which run during `R CMD check`.
+
+`tests/run_fMRItools_tests.R` (not included in the built package) is for
+  running them interactively with the Connectome Workbench.
