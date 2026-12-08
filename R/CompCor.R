@@ -121,7 +121,7 @@ noise_PCs <- function(
         ".\n"))
       }
     }
-    mad <- mad[!X_constant]; X_noise[[ii]] <- X_noise[[ii]][!X_constant,]
+    mad <- mad[!X_constant]; X_noise[[ii]] <- X_noise[[ii]][!X_constant,,drop=FALSE]
     # Scale.
     if (scale) { X_noise[[ii]] <- X_noise[[ii]]/c(mad) }
     # Revert transpose.
