@@ -17,6 +17,7 @@
 #' @export
 gaussian_hpf_mat <- function(nT, sigma) {
   stopifnot(is.numeric(sigma), length(sigma) == 1, sigma > 0)
+  if (nT < 2) { stop("Need at least two time points to fit the local line.") }
   half <- max(1L, as.integer(sigma * 3)) # need >=2 points to fit a line
   L <- matrix(0, nT, nT)
   for (t in seq_len(nT)) {
@@ -146,6 +147,9 @@ fsl_bptf <- function(
   # Evaluate the default now, before `dat_idx_by_var` is reassigned below.
   force(out_idx_by_var)
 
+  # (A vector is one timeseries. Also accepts a data.frame.)
+  dat <- as.matrix(dat)
+  stopifnot(is.numeric(dat))
   nT <- if (dat_idx_by_var) { nrow(dat) } else { ncol(dat) }
 
   do_HPF <- !is.null(HP_sigma) && HP_sigma > 0
