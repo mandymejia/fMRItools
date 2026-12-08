@@ -34,6 +34,10 @@
 #'
 match_nets <- function(A, B="Yeo_7", B_zero_drop=TRUE, brainstructures="existing") {
 
+  # A vector or matrix: make it a matrix now, so that `nrow` works below.
+  if (is.numeric(A) || is.logical(A)) { A <- as.matrix(A) }
+  if (is.numeric(B) || is.logical(B)) { B <- as.matrix(B) }
+
   # If either A or B are not logical/numeric vectors/matrices
   if ((is.list(A) || is.character(A)) || (is.list(B) || is.character(B))) {
     if (!requireNamespace("ciftiTools", quietly = TRUE)) {
@@ -71,7 +75,7 @@ match_nets <- function(A, B="Yeo_7", B_zero_drop=TRUE, brainstructures="existing
       # `bs_here`: what's in A, or B, if A is not a xifti.
       # `brainstructures`: what's requested, confirmed in A if xifti, and wanted in B.
       if (ciftiTools::is.xifti(B, message=FALSE)) {
-        if (bs_here == "existing") {
+        if (identical(bs_here, "existing")) {
           bs_here <- bs_all[vapply(bs_all, function(q){!is.null(B$data[[q]])}, FALSE)]
         }
         if (is_1(brainstructures, "character") && brainstructures=="existing") {
@@ -87,7 +91,7 @@ match_nets <- function(A, B="Yeo_7", B_zero_drop=TRUE, brainstructures="existing
 
         # Remove bs in B not in A/brainstructures. If any bs in A/brainstructures not in B, raise error.
         bs_B <- bs_all[vapply(bs_all, function(q){!is.null(B$data[[q]])}, FALSE)]
-        if (!(length(brainstructures) == length(bs_B)) || !all(order(bs_B) == order(brainstructures))) {
+        if (!setequal(bs_B, brainstructures)) {
           B <- ciftiTools::remove_xifti(B, remove=setdiff(bs_B, brainstructures))
           bs_B <- bs_all[vapply(bs_all, function(q){!is.null(B$data[[q]])}, FALSE)]
           bs_missing <- setdiff(brainstructures, bs_B)
