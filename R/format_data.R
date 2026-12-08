@@ -104,7 +104,7 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
         ROI_data <- apply(array(X %in% ROI_data, dim=dim(X)), 1:3, function(x){!all(x)})
       } else if (is.array(ROI_data)) {
         if (length(dim(ROI_data))==2) { ROI_data <- array(ROI_data, dim=c(dim(ROI_data), 1)) }
-        if (all(dim(ROI_data) != dim(X)[1:3])) { 
+        if (length(dim(ROI_data)) != 3 || any(dim(ROI_data) != dim(X)[1:3])) {
           stop("The `ROI_data` must have the same dimensions as the first three dimensions of `X`.")
         }
         mode(ROI_data) <- "logical"
