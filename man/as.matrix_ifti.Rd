@@ -52,3 +52,7 @@ For CIFTI files, only intents supported by \code{ciftiTools} are supported:
 \code{dscalar}, \code{dtseries}, and \code{dlabel}. For NIFTI file or
 NIFTI-intermediate R objects, the data will be vectorized/masked.
 }
+\details{
+If \code{x} is the path to an RDS file, the object in the file is read in
+and converted.
+}

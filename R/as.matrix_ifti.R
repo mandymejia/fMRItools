@@ -11,6 +11,9 @@
 #'  For CIFTI files, only intents supported by \code{ciftiTools} are supported: 
 #'  \code{dscalar}, \code{dtseries}, and \code{dlabel}. For NIFTI file or
 #'  NIFTI-intermediate R objects, the data will be vectorized/masked. 
+#'
+#'  If \code{x} is the path to an RDS file, the object in the file is read in
+#'  and converted.
 #' 
 #' @param x The object to coerce to a matrix
 #' @param meta Return metadata too? Default: \code{FALSE}.
@@ -46,12 +49,33 @@ as.matrix_ifti <- function(
   format <- infer_format_ifti(x)
   format2 <- format[2]; format <- format[1]
 
+  # Formats which cannot be converted directly.
+  if (is.na(format)) {
+    stop(
+      "Could not infer the format of `x`. It should be a CIFTI, GIFTI, or ",
+      "NIFTI file path or object, a 4D array, or a numeric matrix."
+    )
+  }
+  if (format == "RDS") {
+    # Read the object in, and convert whatever it is.
+    return(as.matrix_ifti(
+      readRDS(x), meta=meta, sortSub=sortSub, TbyV=TbyV, verbose=verbose, ...
+    ))
+  }
+  if (format %in% c("GIFTI2", "gifti2")) {
+    stop(
+      "`x` is a pair of GIFTI files or objects (left and right hemispheres). ",
+      "Convert each one separately."
+    )
+  }
+
   # Handle CIFTI input.
   if (format %in% c("CIFTI", "xifti")) {
+    # (Needed for a "xifti" object too, for its `as.matrix` method.)
+    if (!requireNamespace("ciftiTools", quietly = TRUE)) {
+      stop("Package \"ciftiTools\" needed to work with CIFTI data. Please install it", call. = FALSE)
+    }
     if (format == "CIFTI") {
-      if (!requireNamespace("ciftiTools", quietly = TRUE)) {
-        stop("Package \"ciftiTools\" needed to read input data. Please install it", call. = FALSE)
-      }
       x_readArgs <- list(...)
       if (!("brainstructures" %in% names(x_readArgs))) {
         x_readArgs$brainstructures <- ciftiTools::info_cifti(x)$cifti$brainstructures
@@ -95,6 +119,12 @@ as.matrix_ifti <- function(
   } else if (format %in% c("NIFTI", "nifti")) {
     if (format == "NIFTI") {
       x <- read_nifti(x)
+    }
+    if (length(dim(x)) != 4) {
+      stop(
+        "NIFTI data should be 4D (three spatial dimensions and time), but `x` ",
+        "has ", length(dim(x)), " dimensions."
+      )
     }
     if (verbose) {cat("Masking NIFTI by removing locations with constant zero, NA, or NaN.\n")}
     z <- array(x %in% c(0, NA, NaN), dim=dim(x))
