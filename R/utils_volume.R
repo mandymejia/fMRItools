@@ -32,7 +32,7 @@ pad_vol <- function(x, padding, fill=NA){
   stopifnot(length(fill) == 1)
 
   # Get dimensions of new array.
-  new_dim <- dim(x) + padding[,1] + padding[,2]
+  new_dim <- unname(dim(x) + padding[,1] + padding[,2])
 
   # Get new array.
   y <- array(fill, dim=new_dim)
@@ -224,10 +224,14 @@ coordlist_to_vol <- function(coords, fill=FALSE){
 
 #' Crop a 3D array
 #'
-#' Remove empty (zero-valued) edge slices from a 3D array.
+#' Remove empty edge slices from a 3D array. A slice is empty if all of its
+#'  values are zero or \code{NA}. Only the slices before the first non-empty
+#'  slice and after the last non-empty slice of each dimension are removed:
+#'  empty slices in between are kept, so that \code{\link{pad_vol}} with the
+#'  returned \code{"padding"} restores the original dimensions.
 #'
-#' @param x The numeric 3D array to crop.
-#' @return A list of length two: \code{"data"}, the cropped array, and
+#' @param x The numeric or logical 3D array to crop.
+#' @return A list of length two: \code{"data"}, the cropped 3D array, and
 #'  \code{"padding"}, the number of slices removed from each edge of each
 #'  dimension.
 #'
@@ -237,33 +241,24 @@ crop_vol <- function(x) {
   # Argument checks.
   d <- length(dim(x))
   stopifnot(d == 3)
-  if (all(unique(as.vector(x)) %in% c(NA, 0))) { stop("The array is empty.") }
+  nonempty <- !is.na(x) & (x != 0)
+  if (!any(nonempty)) { stop("The array is empty.") }
 
   # For each dimension, get the first and last non-empty slice.
-  # This chunk of code is generalizable to arrays with up to 15 dimensions.
   padding <- matrix(NA, nrow=d, ncol=2)
-  rownames(padding) <- strsplit(rep("ijklmnopqrstuvwxyz", ceiling(d/15)), "")[[1]][1:d]
-  empty_slice <- vector("list", d)
-  for (ii in 1:d) {
-    empty_slice[[ii]] <- apply(x, ii, sum, na.rm=TRUE) == 0
-    first_slice <- min(which(!empty_slice[[ii]]))
-    last_slice <- max(which(!empty_slice[[ii]]))
-    padding[ii,1] <- ifelse(
-      first_slice != 1,
-      first_slice - 1,
-      0
-    )
-    padding[ii,2] <- ifelse(
-      last_slice != length(empty_slice[[ii]]),
-      length(empty_slice[[ii]]) - last_slice,
-      0
-    )
+  rownames(padding) <- c("i", "j", "k")
+  keep <- vector("list", d)
+  for (ii in seq(d)) {
+    nonempty_slice <- which(apply(nonempty, ii, any))
+    first_slice <- min(nonempty_slice)
+    last_slice <- max(nonempty_slice)
+    padding[ii,1] <- first_slice - 1
+    padding[ii,2] <- dim(x)[ii] - last_slice
+    keep[[ii]] <- seq(first_slice, last_slice)
   }
 
-  # Crop.
-  # This can easily be generalized to support arrays with number of dimensions
-  #   other than 3. But for now, it only works for 3D arrays.
-  x <- x[!empty_slice[[1]], !empty_slice[[2]], !empty_slice[[3]]]
+  # Crop. (`drop=FALSE` to keep all three dimensions if any is of size one.)
+  x <- x[keep[[1]], keep[[2]], keep[[3]], drop=FALSE]
 
   list(data=x, padding=padding)
 }

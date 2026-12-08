@@ -7,13 +7,17 @@
 crop_vol(x)
 }
 \arguments{
-\item{x}{The numeric 3D array to crop.}
+\item{x}{The numeric or logical 3D array to crop.}
 }
 \value{
-A list of length two: \code{"data"}, the cropped array, and
+A list of length two: \code{"data"}, the cropped 3D array, and
 \code{"padding"}, the number of slices removed from each edge of each
 dimension.
 }
 \description{
-Remove empty (zero-valued) edge slices from a 3D array.
+Remove empty edge slices from a 3D array. A slice is empty if all of its
+values are zero or \code{NA}. Only the slices before the first non-empty
+slice and after the last non-empty slice of each dimension are removed:
+empty slices in between are kept, so that \code{\link{pad_vol}} with the
+returned \code{"padding"} restores the original dimensions.
 }
