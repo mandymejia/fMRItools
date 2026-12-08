@@ -232,19 +232,37 @@ norm_BOLD <- function(
 
   ### Do the regression. -------------------------------------------------------
   if (ncol(big_nmat) > 1) {
+    # Orthonormal basis `Qd` for the column space of the design, from the
+    #   pivoted QR decomposition. Columns of the design which are linear
+    #   combinations of earlier columns are pivoted to the end and dropped, so
+    #   a rank-deficient design is handled (e.g. if `nuisance` has its own
+    #   intercept, or duplicates a DCT basis or a spike regressor).
+    qrd <- qr(big_nmat)
+    nmat_rank <- qrd$rank
+    Qd <- qr.qy(qrd, diag(1, nT, nmat_rank))
+
     # Calculate mu as the intercept from nuisance regression.
-    # BOLD_mu <- (solve(crossprod(big_nmat)) %*% t(big_nmat) %*% t(BOLD))[1,]
-    # More efficient (avoids t()); identical b/c the inverse is symmetric:
-    w <- big_nmat %*% solve(crossprod(big_nmat))[,1]
+    # The coefficients of the retained columns are R^{-1} Q' y, so the
+    #   intercept for every location is `BOLD %*% w`, with `w` being the
+    #   intercept's row of R^{-1} Q'. (Avoids `t(BOLD)`.)
+    icpt <- match(1L, qrd$pivot[seq_len(nmat_rank)])
+    w <- Qd %*% backsolve(
+      qr.R(qrd)[seq_len(nmat_rank), seq_len(nmat_rank), drop=FALSE],
+      as.numeric(seq_len(nmat_rank) == icpt), transpose=TRUE
+    )
     BOLD_mu <- c(BOLD %*% w)
     rm(w)
 
     # Do the nuisance regression. (BOLD is now centered.)
-    BOLD <- nuisance_regression(BOLD, big_nmat)
+    # `BOLD` is V x T, so project out the design from its rows. This is stated
+    #   explicitly rather than using `nuisance_regression`, which has to guess
+    #   the orientation, and guesses T x V if `BOLD` is square.
+    BOLD <- BOLD - tcrossprod(BOLD %*% Qd, Qd)
+    rm(Qd)
 
     # Compute the DOF for SD estimate calculation.
     # (DOF lost by scrubbing accounted for in `nmat` rather than dropped columns).
-    BOLD_dof <- nT - qr(big_nmat)$rank
+    BOLD_dof <- nT - nmat_rank
 
     # Compute the SD estimates for SD scaling. (Skip if not needed.)
     BOLD_sd <- if (scale_by=="sd" || give_stats) { 
