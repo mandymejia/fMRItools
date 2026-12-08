@@ -116,6 +116,8 @@ dual_reg <- function(
 
   # Normalize each subject IC timecourse to constrain the ICA. (Used to be a function argument.)
   A <- scale(A)
+  # (Drop the centers and scales which `scale` attaches as attributes.)
+  attr(A, "scaled:center") <- attr(A, "scaled:scale") <- NULL
 
   # Check rank of `A`.
   A_rank <- qr(A)$rank

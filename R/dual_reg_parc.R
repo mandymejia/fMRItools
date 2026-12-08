@@ -102,7 +102,11 @@ dual_reg_parc <- function(
 
   # Normalize each subject parcel timecourse. (Used to be a function argument.)
   normA <- TRUE
-  if (normA) { A <- scale(A) }
+  if (normA) {
+    A <- scale(A)
+    # (Drop the centers and scales which `scale` attaches as attributes.)
+    attr(A, "scaled:center") <- attr(A, "scaled:scale") <- NULL
+  }
 
   # Check rank of `A`.
   A_rank <- qr(A)$rank
