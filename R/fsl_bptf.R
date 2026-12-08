@@ -151,21 +151,20 @@ fsl_bptf <- function(
   do_HPF <- !is.null(HP_sigma) && HP_sigma > 0
   do_LPF <- !is.null(LP_sigma) && LP_sigma > 0
 
-  if (do_HPF) {
-    mat <- gaussian_hpf_mat(nT, HP_sigma)
-    dat <- fmat_mult(dat, mat, dat_idx_by_var, out_idx_by_var)
-    dat_idx_by_var <- out_idx_by_var
-  }
-
+  # Both filters are linear, so apply them together: multiplying the two
+  #   T x T filter matrices first costs far less than multiplying the data by
+  #   each in turn, and avoids an intermediate copy of the data.
+  mat <- NULL
+  if (do_HPF) { mat <- gaussian_hpf_mat(nT, HP_sigma) }
   if (do_LPF) {
-    mat <- gaussian_lpf_mat(nT, LP_sigma)
-    dat <- fmat_mult(dat, mat, dat_idx_by_var, out_idx_by_var)
+    lp_mat <- gaussian_lpf_mat(nT, LP_sigma)
+    mat <- if (is.null(mat)) { lp_mat } else { lp_mat %*% mat } # HPF, then LPF
   }
 
-  if (!do_HPF && !do_LPF) {
-    if (dat_idx_by_var != out_idx_by_var) {
-      dat <- t(dat)
-    }
+  if (!is.null(mat)) {
+    dat <- fmat_mult(dat, mat, dat_idx_by_var, out_idx_by_var)
+  } else if (dat_idx_by_var != out_idx_by_var) {
+    dat <- t(dat)
   }
 
   dat
