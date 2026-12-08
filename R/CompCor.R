@@ -94,24 +94,30 @@ noise_PCs <- function(
   for (ii in seq_len(N)) {
     if (ncol(X_noise[[ii]])==0) { next }
 
+    # `X` is T x V. All the steps below work on its columns directly, since
+    #   transposing it, or modifying it in place inside the list, would each
+    #   make another copy of what can be a large matrix.
+    X <- X_noise[[ii]]
+    nT_ii <- nrow(X)
+
     if (!is.null(Qd)) {
-      if (nrow(X_noise[[ii]]) != nrow(prelim_nuisance)) {
+      if (nT_ii != nrow(prelim_nuisance)) {
         stop(
           "`prelim_nuisance` has ", nrow(prelim_nuisance), " rows, but the ",
-          "noise ROI data has ", nrow(X_noise[[ii]]), " timepoints."
+          "noise ROI data has ", nT_ii, " timepoints."
         )
       }
-      X_noise[[ii]] <- X_noise[[ii]] - Qd %*% crossprod(Qd, X_noise[[ii]])
+      X <- X - Qd %*% crossprod(Qd, X)
     }
 
-    # Transpose.
-    X_noise[[ii]] <- t(X_noise[[ii]])
     #	Center.
-    if (center) { X_noise[[ii]] <- X_noise[[ii]] - c(rowMedians2(X_noise[[ii]], na.rm=TRUE)) }
+    if (center) {
+      X <- X - rep(matrixStats::colMedians(X, na.rm=TRUE), each=nT_ii)
+    }
     # Compute MADs.
-    mad <- 1.4826 * rowMedians2(abs(X_noise[[ii]]), na.rm=TRUE)
+    mad <- 1.4826 * matrixStats::colMedians(abs(X), na.rm=TRUE)
     # Voxels with any missing value cannot be used: remove them.
-    X_missing <- matrixStats::rowAnyNAs(X_noise[[ii]])
+    X_missing <- matrixStats::colAnyNAs(X)
     if (any(X_missing)) {
       if (all(X_missing)) {
         stop("All data locations in noise ROI ", ii, " have missing values.")
@@ -120,31 +126,31 @@ noise_PCs <- function(
         "Removing ", sum(X_missing), " data locations with missing values ",
         "(out of ", length(X_missing), ") in noise ROI ", ii, "."
       )
-      mad <- mad[!X_missing]
-      X_noise[[ii]] <- X_noise[[ii]][!X_missing,,drop=FALSE]
     }
-    X_constant <- mad < TOL
+    X_constant <- (mad < TOL) & !X_missing
     if (any(X_constant)) {
-      if (all(X_constant)) {
+      if (all(X_constant | X_missing)) {
       stop(paste0("All data locations in noise ROI ", ii, " are zero-variance.\n"))
       } else {
         warning(paste0("Warning: removing ", sum(X_constant),
-        " constant data locations (out of ", length(X_constant),
+        " constant data locations (out of ", sum(!X_missing),
         ") in noise ROI ", ii,
         ".\n"))
       }
     }
-    mad <- mad[!X_constant]; X_noise[[ii]] <- X_noise[[ii]][!X_constant,,drop=FALSE]
+    X_remove <- X_missing | X_constant
+    if (any(X_remove)) {
+      mad <- mad[!X_remove]; X <- X[,!X_remove,drop=FALSE]
+    }
     # Scale.
-    if (scale) { X_noise[[ii]] <- X_noise[[ii]]/c(mad) }
-    # Revert transpose.
-    X_noise[[ii]] <- t(X_noise[[ii]])
-    if (ncol(X_noise[[ii]])==0) { next }
+    if (scale) { X <- X / rep(mad, each=nT_ii) }
+    if (ncol(X)==0) { next }
 
     # Compute the PC scores. The matrix is symmetric, so if LAPACK's SVD
     #   (dgesdd) fails to converge, its eigendecomposition gives the same
     #   components (up to sign) and variances.
-    XXt <- tcrossprod(X_noise[[ii]])
+    XXt <- tcrossprod(X)
+    rm(X)
     x <- tryCatch(svd(XXt), error = function(e) {
       ee <- eigen(XXt, symmetric = TRUE)
       list(u = ee$vectors, d = pmax(ee$values, 0))
