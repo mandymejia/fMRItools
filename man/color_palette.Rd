@@ -12,8 +12,8 @@ color_palette(pal = "Beach")
 \code{"Water"} (white to blue).}
 }
 \value{
-A data.frame with two columns: \code{"col"} has the hex code of color,
-and \code{"val"} has the placement of colors between zero and one.
+A character vector of 400 colors (hex codes) from the start to the
+end of the palette. The \code{ciftiTools} package is required.
 }
 \description{
 Color palettes for fMRI data analysis tasks

@@ -35,10 +35,14 @@ cor_mat <- function(x_diag, diag_val=NA, names=NULL, newOrder=NULL, lowerOnly=FA
 #' @param pal \code{"Beach"} (default; blue to white to red),
 #'  \code{"Sand"} (white to red), or
 #'  \code{"Water"} (white to blue).
-#' @return A data.frame with two columns: \code{"col"} has the hex code of color,
-#' and \code{"val"} has the placement of colors between zero and one.
+#' @return A character vector of 400 colors (hex codes) from the start to the
+#'  end of the palette. The \code{ciftiTools} package is required.
 #' @export
 color_palette <- function(pal="Beach") {
+  if (!requireNamespace("ciftiTools", quietly = TRUE)) {
+    stop("Package \"ciftiTools\" needed for the color palettes. Please install it.", call. = FALSE)
+  }
+  pal <- match.arg(pal, c("Beach", "Sand", "Water"))
   switch(pal,
     Beach = ciftiTools::expand_color_pal(data.frame(
       color = c(
