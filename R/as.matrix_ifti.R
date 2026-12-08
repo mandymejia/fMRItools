@@ -111,7 +111,7 @@ as.matrix_ifti <- function(
     if (!TbyV) { x <- t(x) }
   }
 
-  out <- if (meta) {
+  if (meta) {
     list(data=x, meta=x_meta)
   } else {
     x
