@@ -30,8 +30,6 @@ infer_format_ifti <- function(BOLD, verbose=FALSE){
       "pdconn", "dpconn", "pconnseries", "pconnscalar"
     ), ".nii"
   )
-  # GIFTI
-  gii_ext_supported <- c("func", "label")
   # NIFTI
   nii_classes <- c(oro.nifti="niftiExtension", RNifti="niftiImage", oro.nifti="nifti")
 
@@ -80,15 +78,12 @@ infer_format_ifti <- function(BOLD, verbose=FALSE){
     }
   } else if (inherits(BOLD, "gifti")) {
     Bformat <- "gifti"
-    if(length(unique(BOLD$data_info$Intent))==1) {
-      Bformat2 <- BOLD$data_info$Intent[1]
-      if (length(unique(Bformat2))==1) {
-        Bformat2 <- ifelse(Bformat2[1]=="NIFTI_INTENT_LABEL", "label", "metric")
-      } else {
-        if (length(Bformat2)==2 && all(Bformat2 == c("NIFTI_INTENT_POINTSET", "NIFTI_INTENT_TRIANGLE"))) {
-          Bforamt2 <- "surf"
-        }
-      }
+    gii_intents <- unique(BOLD$data_info$Intent)
+    if (setequal(gii_intents, c("NIFTI_INTENT_POINTSET", "NIFTI_INTENT_TRIANGLE"))) {
+      # Surface geometry: the vertices and the faces.
+      Bformat2 <- "surf"
+    } else if (length(gii_intents)==1) {
+      Bformat2 <- ifelse(gii_intents=="NIFTI_INTENT_LABEL", "label", "metric")
     }
   } else if (any(inherits(BOLD, nii_classes))) {
     Bformat <- "nifti"
