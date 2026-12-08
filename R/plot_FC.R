@@ -173,16 +173,20 @@ plot_FC <- function(
   # Prep FC matrix -----
   nN <- ncol(FC)
   if (!is.null(diag_val)) { diag(FC) <- diag_val }
-  # Truncate values to within zlim.
-  FC[] <- pmax(FC[], zlim[1])
-  FC[] <- pmin(FC[], zlim[2])
 
   # Prep colors -----
   # Reverse color scale if zlim is in descending order.
+  # (Do this before truncating the values, which needs `zlim` ascending.)
+  stopifnot(is.numeric(zlim), length(zlim)==2)
   if (zlim[2] < zlim[1]) {
     cols <- rev(cols)
     zlim <- rev(zlim)
   }
+
+  # Truncate values to within zlim.
+  FC[] <- pmax(FC[], zlim[1])
+  FC[] <- pmin(FC[], zlim[2])
+
   # Make the color scale higher-resolution, if necessary.
   color_res <- 11 #401
   if (length(cols) < color_res) {
