@@ -110,6 +110,19 @@ noise_PCs <- function(
     if (center) { X_noise[[ii]] <- X_noise[[ii]] - c(rowMedians2(X_noise[[ii]], na.rm=TRUE)) }
     # Compute MADs.
     mad <- 1.4826 * rowMedians2(abs(X_noise[[ii]]), na.rm=TRUE)
+    # Voxels with any missing value cannot be used: remove them.
+    X_missing <- matrixStats::rowAnyNAs(X_noise[[ii]])
+    if (any(X_missing)) {
+      if (all(X_missing)) {
+        stop("All data locations in noise ROI ", ii, " have missing values.")
+      }
+      warning(
+        "Removing ", sum(X_missing), " data locations with missing values ",
+        "(out of ", length(X_missing), ") in noise ROI ", ii, "."
+      )
+      mad <- mad[!X_missing]
+      X_noise[[ii]] <- X_noise[[ii]][!X_missing,,drop=FALSE]
+    }
     X_constant <- mad < TOL
     if (any(X_constant)) {
       if (all(X_constant)) {
