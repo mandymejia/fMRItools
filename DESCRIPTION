@@ -28,8 +28,10 @@ Depends: R (>= 3.5.0)
 License: GPL-3
 Encoding: UTF-8
 Imports:
-    stats,
-    matrixStats
+    graphics,
+    grDevices,
+    matrixStats,
+    stats
 Suggests:
     ciftiTools,
     corpcor,
@@ -44,8 +46,6 @@ Suggests:
     testthat (>= 3.0.0),
     covr,
     quantreg,
-    graphics,
-    grDevices,
     RColorBrewer,
     viridis,
     ggcorrplot,

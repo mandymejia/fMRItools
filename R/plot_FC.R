@@ -79,10 +79,6 @@ color_palette <- function(pal="Beach") {
 image_scale <- function(z, zlim, col = color_palette("Beach"),
   breaks, axis.pos=1, add.axis=TRUE, ...){
 
-  if (!requireNamespace("graphics", quietly = TRUE)) {
-    stop("Package \"graphics\" needed. Please install it", call. = FALSE)
-  }
-
   if(!missing(breaks)){
     if(length(breaks) != (length(col)+1)){stop("must have one more break than colour")}
   }
@@ -151,7 +147,7 @@ image_scale <- function(z, zlim, col = color_palette("Beach"),
 #' @param cex Text size. Default: \code{0.8}.
 #'
 #' @return \code{NULL}, invisibly. The plot is drawn on the current graphics
-#'  device. The \code{graphics} and \code{grDevices} packages are required.
+#'  device.
 #'
 #' @export
 plot_FC <- function(
@@ -167,13 +163,6 @@ plot_FC <- function(
   lines_lwd = 1,
   cex = 0.8
   ){
-
-  if (!requireNamespace("grDevices", quietly = TRUE)) {
-    stop("Package \"grDevices\" needed. Please install it", call. = FALSE)
-  }
-  if (!requireNamespace("graphics", quietly = TRUE)) {
-    stop("Package \"graphics\" needed. Please install it", call. = FALSE)
-  }
 
   # Restore the graphical parameters and layout on exit, even after an error.
   old_par <- graphics::par(no.readonly = TRUE)

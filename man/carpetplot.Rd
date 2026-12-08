@@ -57,8 +57,7 @@ device, or written to \code{fname}.
 }
 \description{
 Plot a matrix with \code{graphics::image}. For fMRI data, this is the
-"carpetplot" or grayplot coined by (Power, 2017). The \code{graphics} and
-\code{grDevices} packages are required.
+"carpetplot" or grayplot coined by (Power, 2017).
 }
 \section{References}{
 

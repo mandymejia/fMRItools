@@ -55,7 +55,7 @@ black lines of width \code{1}.}
 }
 \value{
 \code{NULL}, invisibly. The plot is drawn on the current graphics
-device. The \code{graphics} and \code{grDevices} packages are required.
+device.
 }
 \description{
 Plot a functional connectivity matrix.

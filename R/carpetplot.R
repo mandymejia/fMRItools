@@ -1,8 +1,7 @@
 #' Carpetplot
 #' 
 #' Plot a matrix with \code{graphics::image}. For fMRI data, this is the 
-#'  "carpetplot" or grayplot coined by (Power, 2017). The \code{graphics} and
-#'  \code{grDevices} packages are required.
+#'  "carpetplot" or grayplot coined by (Power, 2017).
 #' 
 #' @param x The \eqn{T \times V} numeric data matrix, or a \code{"xifti"} object.
 #'  In the plot, the \eqn{T} index will increase from left to right, and the 
@@ -48,13 +47,6 @@
 #' 
 carpetplot <- function(
   x, qcut=.1, fname=NULL, center=TRUE, scale=FALSE, colors="gray255", sortSub=TRUE, ...){
-
-  if (!requireNamespace("graphics", quietly = TRUE)) {
-    stop("Package \"graphics\" needed. Please install it.", call. = FALSE)
-  }
-  if (!requireNamespace("grDevices", quietly = TRUE)) {
-    stop("Package \"grDevices\" needed. Please install it.", call. = FALSE)
-  }
 
   # Get T x V matrix.
   x <- as.matrix_ifti(x, sortSub=sortSub)
