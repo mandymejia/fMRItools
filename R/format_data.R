@@ -184,7 +184,7 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
         if (is.vector(ROI_noise[[ii]])) {
           stopifnot(length(ROI_noise[[ii]]) == V_)
           ROI_noise[[ii]] <- as.logical(ROI_noise[[ii]])
-          X_noise[[ii]] <- X[,ROI_noise[[ii]]]
+          X_noise[[ii]] <- X[,ROI_noise[[ii]],drop=FALSE]
         } else if (is.matrix(ROI_noise[[ii]])) {
           stopifnot(nrow(ROI_noise[[ii]]) == T_)
           X_noise[[ii]] <- ROI_noise[[ii]]; ROI_noise[ii] <- list(NULL)
@@ -265,7 +265,7 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
   if (X_type == "volume") {
     X <- t(matrix(X[ROI_data], ncol=dim(X)[4]))
   } else {
-    X <- X[,ROI_data]
+    X <- X[,ROI_data,drop=FALSE]
   }
 
   list(
