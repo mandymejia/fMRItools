@@ -147,7 +147,12 @@ format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_
       if (is.null(noise_erosion)) {
         noise_erosion = 0
       } else {
-        if (!all(noise_erosion==0) & !any(sapply(ROI_noise, is.array))) {
+        # (File paths are NIFTI masks which have not been read in yet.)
+        ROI_noise_is_mask <- vapply(
+          ROI_noise, function(q){ is.character(q) || (is.array(q) && !is.matrix(q)) || 
+            (is.matrix(q) && (dim(X)[3] == 1) && all(dim(q) == dim(X)[1:2])) }, FALSE
+        )
+        if (!all(unlist(noise_erosion)==0) && !any(ROI_noise_is_mask)) {
           warning("`noise_erosion` was provided, but there are no array/NIFTI noise ROIs to erode.\n")
         }
       }
