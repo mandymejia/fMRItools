@@ -14,6 +14,8 @@ var_decomp <- function(x, verbose=FALSE) {
 
   # Get data dimensions.
   if (verbose) { cat("\tChecking data dimensions and missing values presence.\n") }
+  if (is.data.frame(x)) { x <- as.matrix(x) }
+  stopifnot(is.numeric(x) || is.logical(x))
   d <- dim(x)
   if (length(d) == 2) {
     x <- array(x, dim=c(dim(x), 1)); d <- dim(x)
