@@ -19,8 +19,9 @@ match_input(
 
 \item{fail_action}{If any value in \code{user} could not be
 matched, or repeated matches occurred, what should happen? Possible values
-are \code{"stop"} (default; raises an error), \code{"warning"}, and
-\code{"nothing"}.}
+are \code{"stop"} (default; raises an error), \code{"warning"},
+\code{"message"}, and \code{"nothing"}. Unless it is \code{"stop"},
+\code{NULL} is returned (invisibly) in this case.}
 
 \item{user_value_label}{How to refer to the user input in a stop or warning
 message. If \code{NULL}, no label is used.}

@@ -11,8 +11,9 @@
 #' @param expected Character vector of expected/allowed values.
 #' @param fail_action If any value in \code{user} could not be
 #'  matched, or repeated matches occurred, what should happen? Possible values
-#'  are \code{"stop"} (default; raises an error), \code{"warning"}, and
-#'  \code{"nothing"}.
+#'  are \code{"stop"} (default; raises an error), \code{"warning"},
+#'  \code{"message"}, and \code{"nothing"}. Unless it is \code{"stop"},
+#'  \code{NULL} is returned (invisibly) in this case.
 #' @param user_value_label How to refer to the user input in a stop or warning
 #'  message. If \code{NULL}, no label is used.
 #'
@@ -53,7 +54,10 @@ match_input <- function(
   tryCatch(
     {
       matched <- match.arg(user, expected, several.ok=TRUE)
-      if (length(matched) != length(user)) { stop() }
+      # `match.arg(several.ok=TRUE)` returns the unique matches, so repeated
+      #   matches are detected by matching each input separately.
+      matched <- vapply(user, match.arg, "", choices=expected, USE.NAMES=FALSE)
+      if (anyDuplicated(matched)) { stop() }
       return(matched)
     },
     error = function(e) {
