@@ -205,11 +205,9 @@ coordlist_to_vol <- function(coords, fill=FALSE){
   stopifnot(is.matrix(coords) || is.data.frame(coords))
   stopifnot(dim(coords)[2] %in% c(3,4))
   if (dim(coords)[2] == 3) {
-    val <- ifelse(
-      as.numeric(fill) != 1,
-      ifelse(logical_vals, TRUE, 1),
-      ifelse(logical_vals, FALSE, 0)
-    )
+    # The value for the listed voxels: TRUE/1, unless that is the fill value.
+    fill_is_1 <- !is.na(fill) && (as.numeric(fill) == 1)
+    val <- if (logical_vals) { !fill_is_1 } else { as.numeric(!fill_is_1) }
     coords <- cbind(coords, val)
   } else {
     if (any(coords[,4] == fill, na.rm=TRUE)) {
@@ -217,8 +215,8 @@ coordlist_to_vol <- function(coords, fill=FALSE){
     }
   }
 
-  vol <- array(fill, dim=apply(coords[,1:3], 2, max, na.rm=TRUE))
-  vol[as.matrix(coords[,1:3])] <- coords[,4]
+  vol <- array(fill, dim=apply(coords[,1:3,drop=FALSE], 2, max, na.rm=TRUE))
+  vol[as.matrix(coords[,1:3,drop=FALSE])] <- coords[,4]
   vol
 }
 
@@ -321,7 +319,6 @@ vox_locations <- function(mask, trans_mat, trans_units=NULL){
 unvec_vol <- function(dat, mask, fill=NA) {
 
   # Check that dat is a vector or matrix.
-  # (Not `is.vector`, which is `FALSE` for a vector with attributes.)
   if (is.null(dim(dat))) { dat <- matrix(dat, ncol=1) }
   stopifnot(length(dim(dat)) == 2)
   dat <- as.matrix(dat)
