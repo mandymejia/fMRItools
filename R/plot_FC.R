@@ -172,7 +172,9 @@ plot_FC <- function(
     stop("Package \"graphics\" needed. Please install it", call. = FALSE)
   }
 
+  # Restore the graphical parameters and layout on exit, even after an error.
   old_par <- graphics::par(no.readonly = TRUE)
+  on.exit(graphics::par(old_par), add=TRUE)
 
   # Prep FC matrix -----
   nN <- ncol(FC)
@@ -257,5 +259,5 @@ plot_FC <- function(
   graphics::axis(4, at=cleg_ticks, las=2, labels=cleg_ticks)
   graphics::abline(h=cleg_ticks)
 
-  graphics::par(old_par)
+  invisible(NULL)
 }
