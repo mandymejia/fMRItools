@@ -45,7 +45,9 @@ PCA <- function(X, center=TRUE, Q=NULL, Q_max=100, Vdim=0) {
   if (center) {
     X <- colCenter(X)
   } else {
-    TOL <- 1e-8
+    # Tolerance relative to the scale of the data: centering leaves a
+    #   floating-point residual proportional to the magnitude of the values.
+    TOL <- 1e-8 * max(1, sqrt(mean(X^2)))
     if (max(abs(colMeans(X))) > TOL) stop('Columns of X must be centered')
   }
 
