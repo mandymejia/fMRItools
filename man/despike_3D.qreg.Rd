@@ -13,7 +13,8 @@ despike_3D.qreg(Yt, basis = NULL)
 this when despiking many data vectors of equal length.}
 }
 \value{
-the quantile regression
+The fitted quantile regression: a \code{"rq"} object from
+\code{quantreg::rq}.
 }
 \description{
 Fit the reference functions to the data with L1 (median) regression.

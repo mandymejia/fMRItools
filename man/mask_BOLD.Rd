@@ -14,7 +14,8 @@ Locations which do not meet these thresholds are masked out of the analysis.
 Defaults: \code{-Inf} for \code{meanTol} (ignore), and \code{1e-6} for
 \code{varTol}.}
 
-\item{verbose}{Print messages counting how many locations are removed?}
+\item{verbose}{Print messages counting how many locations are removed?
+Default: \code{TRUE}.}
 }
 \value{
 A logical vector indicating valid vertices

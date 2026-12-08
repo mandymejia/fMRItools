@@ -13,7 +13,7 @@ is_constant(x, TOL = 1e-08)
 Default: \code{1e-8}}
 }
 \value{
-Is \code{x} constant?
+Is \code{x} constant? \code{NA} if \code{x} has missing values.
 }
 \description{
 Is this numeric vector constant?

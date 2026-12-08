@@ -9,7 +9,7 @@
 #' @param center Center the columns of \code{X}? Default: \code{TRUE}. Set to
 #'  \code{FALSE} if already centered. Centered data is required to compute PCA.
 #' @param Q Number of latent dimensions to estimate. If \code{NULL} (default),
-#'  estimated using PESEL (Sobczyka et al. 2020).
+#'  estimated using PESEL (Sobczyk et al. 2020).
 #' @param Q_max Maximal number of principal components for automatic
 #'  dimensionality selection with PESEL. Default: \code{100}.
 #' @param Vdim Number of principal directions to obtain. Default: \code{0}. Can
@@ -22,9 +22,14 @@
 #'
 #' @importFrom stats cor
 #'
-#' @return The decomposition: a list with the eigenvalues \code{d}, the
-#'  eigenvectors \code{u}, and (if \code{Vdim > 0}) the unit-norm principal
-#'  directions \code{v}.
+#' @return The decomposition: a list with \code{d}, all \eqn{T} eigenvalues
+#'  of the covariance matrix \code{crossprod(X)/(V-1)} in decreasing order
+#'  (not only the first \code{Q}); \code{u}, its first \code{Q} eigenvectors
+#'  (\eqn{T \times Q}); and \code{v}, the first \code{Vdim} unit-norm
+#'  principal directions (\eqn{V \times Vdim}), or \code{NULL} if
+#'  \code{Vdim} is \code{0}. So \code{X} is approximately
+#'  \code{v \%*\% diag(sqrt(d[1:Q] * (V-1))) \%*\% t(u)}, if \code{Vdim} is
+#'  \code{Q}.
 #'
 #' @examples
 #' U <- matrix(rnorm(900), nrow=300, ncol=3)
@@ -57,7 +62,7 @@ PCA <- function(X, center=TRUE, Q=NULL, Q_max=100, Vdim=0) {
   # Determine PCA dimensionality.
   if (is.null(Q)) {
     if (!requireNamespace("pesel", quietly = TRUE)) {
-      stop("Package \"pesel\" needed to read input data. Please install it", call. = FALSE)
+      stop("Package \"pesel\" needed to estimate the number of components (`Q=NULL`). Please install it", call. = FALSE)
     }
     npc_max <- max(1, min(Q_max, nT - 1))
     Q <- suppressWarnings(pesel::pesel(X, npc.max=npc_max, method='homogenous'))$nPCs

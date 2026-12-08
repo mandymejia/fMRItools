@@ -92,7 +92,7 @@ check_req_ifti_pkg <- function(FORMAT){
       stop("Package \"gifti\" needed to work with GIFTI data. Please install it.", call. = FALSE)
     }
     if (!requireNamespace("ciftiTools", quietly = TRUE)) {
-      stop("Package \"ciftiTools\" needed to work with CIFTI data. Please install it.", call. = FALSE)
+      stop("Package \"ciftiTools\" needed to work with GIFTI data. Please install it.", call. = FALSE)
     }
   }
 

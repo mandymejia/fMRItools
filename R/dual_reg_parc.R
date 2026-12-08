@@ -1,6 +1,8 @@
 #' Dual Regression for parcel data
 #' 
-#' Perform multiple regression for parcel data.
+#' Perform dual regression for parcel data. In place of the first regression,
+#'  the timeseries of each parcel is the median across its locations of the
+#'  BOLD data, after removing each volume's mean across all locations.
 #'
 #' @param parc The parcellation as an integer vector.
 #' @param parc_vals The parcel values (keys) in desired order, e.g.
@@ -9,8 +11,11 @@
 #' @inheritParams dual_reg
 #'
 #' @return A list containing
-#'  the subject-level independent components \strong{S} (\eqn{Q \times V}),
-#'  and subject-level mixing matrix \strong{A} (\eqn{TxQ}).
+#'  the subject-level maps \strong{S} (\eqn{Q \times V}, where \eqn{Q} is the
+#'  number of parcels), the parcel timeseries \strong{A}
+#'  (\eqn{T \times Q}), whose columns are centered and scaled to unit
+#'  variance, and \strong{A2} (\eqn{T \times Q}), the timeseries re-estimated
+#'  by regressing the BOLD data on \strong{S} (not centered or scaled).
 #'
 #' @importFrom matrixStats rowMedians
 #' @export

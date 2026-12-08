@@ -15,12 +15,18 @@
 #'  \code{"xifti"} object, a numeric matrix (locations by networks, and can be
 #'  continuous or binary), a locations-length vector giving the network index
 #'  each location belongs to, or the name of a parcellation included in 
-#'  \code{ciftiTools}. Default: \code{"Yeo_7"}. 
+#'  \code{ciftiTools} (\code{"Yeo_7"}, \code{"Yeo_17"},
+#'  \code{"Schaefer_100"}, \code{"Schaefer_400"}, or \code{"Schaefer_1000"}).
+#'  Default: \code{"Yeo_7"}. Note that the networks of a parcellation are its
+#'  parcels (the unique values), so the \code{"Yeo_7"} parcellation in
+#'  \code{ciftiTools} has more than seven: its networks are split into
+#'  spatially separate parcels.
 #' @param B_zero_drop If B is a parcellation (i.e. a vector of network indices),
 #'  and the lowest parcel index is 0, drop that level? Sometimes the zero-valued
 #'  parcel is used for the medial wall or other invalid locations. Default: 
 #'  \code{TRUE}. If \code{FALSE}, treat it as a candidate for matching just like
-#'  all the other parcels.
+#'  all the other parcels. (This applies only to \code{B}: a zero-valued
+#'  parcel in \code{A} is always kept.)
 #' @param brainstructures The brainstructures to use, if \code{A} and/or
 #'  \code{B} are CIFTI data. Default: \code{"existing"} to use the
 #'  brainstructures present in \code{A} (or in \code{B} if \code{A} is a matrix).

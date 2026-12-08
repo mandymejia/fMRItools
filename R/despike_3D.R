@@ -38,7 +38,8 @@ despike_3D.basis <- function(nT, corder=round(nT/30)){
 #' @param basis Optional precomputed \code{\link{despike_3D.basis}}. Supply
 #'  this when despiking many data vectors of equal length.
 #' 
-#' @return the quantile regression
+#' @return The fitted quantile regression: a \code{"rq"} object from
+#'  \code{quantreg::rq}.
 #' @keywords internal
 despike_3D.qreg <- function(Yt, basis=NULL){
 
@@ -193,9 +194,10 @@ despike_3D.interpolate <- function(Yt, fit, c1=2.5, c2=4, localedit=FALSE){
 #' @param localedit Use AFNI's \code{-localedit} method to replace spikes?
 #'  Default: \code{FALSE}.
 #' @param corder The number of sine/cosine pairs in the curve (AFNI's
-#'  \code{-corder}). Default: \code{NULL} to use \code{round(length(Yt)/30)}
-#'  (at most 50 for the \code{"OLD"} method). Ignored if \code{basis} is
-#'  provided.
+#'  \code{-corder}). Default: \code{NULL} to use the number of timepoints
+#'  divided by 30, rounded (at most 50 for the \code{"OLD"} method; this cap
+#'  applies only to the default, not to a value provided here). Ignored if
+#'  \code{basis} is provided.
 #' 
 #' @return The despiked data, with the same dimensions as \code{Yt}.
 #'

@@ -3,10 +3,15 @@
 #' Performs nuisance regression. Important note: the data and design matrix must
 #'  both be centered, or an intercept must be included in the design matrix.
 #'
-#' @param Y The \eqn{T \times V} or \eqn{V \times T} data.
-#' @param design The \eqn{T \times Q} matrix of nuisance regressors.
+#' @param Y The \eqn{T \times V} or \eqn{V \times T} data. The orientation
+#'  is determined by which dimension matches the number of rows of
+#'  \code{design}: if both do (a square \code{Y}), it is taken to be
+#'  \eqn{T \times V}.
+#' @param design The \eqn{T \times Q} matrix of nuisance regressors. It does
+#'  not need to be full rank: redundant columns are handled.
 #'
-#' @return The data after nuisance regression.
+#' @return The data after nuisance regression, in the orientation of
+#'  \code{Y}.
 #' 
 #' @export
 #' 

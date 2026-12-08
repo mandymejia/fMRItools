@@ -27,19 +27,34 @@ The return value will be the suitable set of DCT bases. Only works with
 
 \item{TR}{The time step between adjacent rows of \code{X}, in seconds.}
 
-\item{hpf}{The frequency of the highpass filter, in Hertz. Default: \code{.008}.}
+\item{hpf}{The frequency of the highpass filter, in Hertz. Default:
+\code{.008}. Must be less than the Nyquist frequency, \code{1/(2*TR)}.
+\code{NULL} skips highpass filtering.}
 
 \item{lpf}{The frequency of the lowpass filter, in Hertz. Default: \code{NULL}
 (skip lowpass filtering). If both are provided, \code{lpf > hpf} must be true.}
 
 \item{method}{\code{"DCT"} (default) or \code{"FFT"}. FFT is not compatible
-with \code{lpf} yet.}
+with \code{lpf} yet.
 
-\item{verbose}{Print messages? Default: \code{FALSE}.}
+With \code{"DCT"}, an intercept and the DCT bases with frequencies up to
+the one nearest \code{hpf} (and from the one nearest \code{lpf}) are
+regressed from the data; basis \eqn{k} has frequency
+\eqn{k / (2 \times T \times TR)}. With \code{"FFT"}, the lowest
+\code{round(hpf * TR * T)} FFT frequencies (including the mean) are
+removed; these are spaced \eqn{1 / (T \times TR)} apart. So the two
+methods do not remove exactly the same frequencies for the same
+\code{hpf}.}
+
+\item{verbose}{Print messages? Default: \code{FALSE}. (Not an argument
+of \code{detrend}, which also does not have \code{lpf}.)}
 }
 \value{
 Filtered \code{X}, or if \code{X} was an integer, the set of DCT
-bases to use for nuisance regression (not including an intercept).
+bases to use for nuisance regression (not including an intercept; a matrix
+with zero columns if there are none). The filtered data is always
+centered: the mean of each column is removed, even if no frequencies are
+(e.g. if both \code{hpf} and \code{lpf} are \code{NULL}).
 }
 \description{
 Temporal filtering (bandpass, highpass, lowpass) with DCT or FFT

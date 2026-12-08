@@ -71,7 +71,7 @@ colCenter <- function(X) {
 #'
 #' @param x The data matrix to unmask.
 #' @param mask The logical mask: the number of \code{TRUE} values should match
-#'  the size of the (\code{mask_dim})th dimension in \code{dat}.
+#'  the size of the (\code{mask_dim})th dimension in \code{x}.
 #' @param mask_dim Rows, \code{1} (default), or columns, \code{2}.
 #' @param fill The fill value for the inserted rows/columns. Default: \code{NA}.
 #' 
@@ -104,6 +104,8 @@ unmask_mat <- function(x, mask, mask_dim=1, fill=NA){
 #'
 #' @param x The data matrix
 #' @param na.rm Ignore NA values? Default: \code{FALSE}
+#' @param ... Additional arguments to \code{matrixStats::rowMedians} or
+#'  \code{median}.
 #' 
 #' @return The row medians of \code{x}.
 #' 
@@ -125,7 +127,7 @@ rowMedians2 <- function(x, na.rm = FALSE, ...) {
 #'  percent signal.
 #' @param center A function that computes the center of a numeric vector.
 #'  Default: \code{median}. Other common options include \code{mean} and 
-#'  \code{mode}.
+#'  \code{\link{Mode}}. (Not \code{mode}, which gives the storage mode.)
 #' @param by Should the center be measured individually for each \code{"column"}
 #'  (default), or should the center be the same across \code{"all"} columns?
 #' 

@@ -70,7 +70,9 @@ scale_med <- function(mat, TOL=1e-8, drop_const=TRUE, doRows=FALSE){
 #' 	(Because we usually expect the number of voxels to exceed the number of time
 #' 	points.) Default: \code{TRUE}.
 #'
-#' @return Scale to units of percent local signal change and centers
+#' @return The centered and scaled \code{BOLD}, a \eqn{V \times T} matrix
+#'  (transposed from the input, if \code{transpose} and there were more
+#'  columns than rows).
 #'
 #' @importFrom stats var
 #' @export
@@ -100,7 +102,7 @@ scale_timeseries <- function(BOLD, scale=c("auto", "mean", "sd", "none"), transp
   BOLD <- BOLD - v_means
   if (scale == "mean") {
     if (v_means_min < .1) {
-      stop("Some local means are less than 0.1. Please set `scale_BOLD` to `'none'` or `'sd'`.")
+      stop("Some local means are less than 0.1. Please set `scale` to `'none'` or `'sd'`.")
     } else if (v_means_min < 1) {
       warning("Scaling to percent signal change when locations have means less than 1 may cause errors or produce aberrant results.")
     }
@@ -114,7 +116,7 @@ scale_timeseries <- function(BOLD, scale=c("auto", "mean", "sd", "none"), transp
     v_sd <- sqrt(rowSums(BOLD^2, na.rm=TRUE) / (n_obs - 1))
     v_sd[is.na(v_sd)] <- 0
     if (min(v_sd) < 1e-6) {
-      stop("Some local sds are less than 1e-6. Please set `scale_BOLD` to `'none'`.")
+      stop("Some local sds are less than 1e-6. Please set `scale` to `'none'`.")
     }
     BOLD <- BOLD / v_sd
   }

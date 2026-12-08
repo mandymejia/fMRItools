@@ -55,15 +55,16 @@ proportion of variance explained.
 
 Should be a list or numeric vector with the same length as
 \code{ROI_noise}. It will be matched to each ROI based on the name of each
-entry, or if the names are missing, the order of entries. If it is an
-unnamed vector, its elements will be recycled. Default: \code{5} (compute
-the top 5 PCs for each noise ROI).}
+entry, or if the names are missing, the order of entries. A single value
+is used for every noise ROI. Default: \code{5} (compute the top 5 PCs for
+each noise ROI). If more PCs are requested than the rank of a noise ROI's
+data, only as many PCs as the rank are used, with a warning.}
 
 \item{noise_erosion}{The number of voxel layers to erode the noise ROIs by.
 Should be a list or numeric vector with the same length as
 \code{ROI_noise}. It will be matched to each ROI based on the name of each
-entry, or if the names are missing, the order of entries. If it is an
-unnamed vector, its elements will be recycled. Default: \code{NULL}, which
+entry, or if the names are missing, the order of entries. A single value
+is used for every noise ROI. Default: \code{NULL}, which
 will use a value of 0 (do not erode the noise ROIs).}
 
 \item{idx}{A numeric vector indicating the timepoints to use, or
@@ -87,7 +88,8 @@ regression).}
 \value{
 A \code{"CompCor_noise"} object: a list with entries \code{"PCs"}
 (the noise PC scores for each noise ROI), \code{"var"} (the variance of
-each PC), and \code{"ROI_noise"} (the noise ROI masks, after erosion). This
+each PC, as a sum of squares: it is not divided by the number of
+timepoints), and \code{"ROI_noise"} (the noise ROI masks, after erosion). This
 is the same form as the \code{"noise"} entry of the result of
 \code{\link{CompCor}}.
 }

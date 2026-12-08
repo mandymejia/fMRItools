@@ -12,7 +12,7 @@ percent signal.}
 
 \item{center}{A function that computes the center of a numeric vector.
 Default: \code{median}. Other common options include \code{mean} and
-\code{mode}.}
+\code{\link{Mode}}. (Not \code{mode}, which gives the storage mode.)}
 
 \item{by}{Should the center be measured individually for each \code{"column"}
 (default), or should the center be the same across \code{"all"} columns?}

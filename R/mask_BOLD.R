@@ -6,6 +6,7 @@
 #'  Defaults: \code{-Inf} for \code{meanTol} (ignore), and \code{1e-6} for
 #'  \code{varTol}.
 #' @param verbose Print messages counting how many locations are removed?
+#'  Default: \code{TRUE}.
 #'
 #' @importFrom matrixStats rowVars rowAnyNAs
 #' @return A logical vector indicating valid vertices

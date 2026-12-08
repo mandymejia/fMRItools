@@ -29,10 +29,12 @@ three dimensions of \code{X}. Voxels in the data ROI should be indicated by
 will be set to \code{c(0, NA, NaN)} (include all voxels which are not constant
 \code{0}, \code{NA}, or \code{NaN}).
 
-If \code{X} is a \code{"xifti"} this must be the \code{brainstructures}
+If \code{X} is a file path to a CIFTI this must be the \code{brainstructures}
 argument to \code{ciftiTools::read_cifti}. If \code{"infer"} (default),
 \code{brainstructures} will be set to \code{"all"} (use both left and right
-cortex vertices, and subcortical voxels).
+cortex vertices, and subcortical voxels). If \code{X} is a \code{"xifti"}
+object, all of its data is used and this argument is ignored (unless it
+is \code{NULL}).
 
 If \code{NULL}, the data ROI will be empty. This is useful for obtaining just
 the noise ROI, if the data and noise are located in separate files.}
@@ -44,7 +46,9 @@ formats of the list entries depends on \code{X}:
 
 For all types of \code{X}, \code{ROI_noise} entries can be a matrix of noise
 ROI data. The matrix should have \eqn{T} rows, with each column being a
-data location's timeseries.
+data location's timeseries. (The one exception: if \code{X} is an array
+with a single slice, \eqn{I} by \eqn{J} by \eqn{T}, an \eqn{I} by \eqn{J}
+matrix is taken to be a mask.)
 
 If \code{X} is a matrix, entries can also indicate a noise ROI within \code{X}.
 These entries must be a length \eqn{V} logical vector with \code{TRUE} values
@@ -55,7 +59,8 @@ not overlap, the masks must be mutually exclusive with each other, and with
 If \code{X} is an array or NIFTI, entries can also indicate a noise ROI within \code{X}.
 These entries must be a logical array or (file path to) a 3D NIFTI with the
 same spatial dimensions as \code{X}, and with \code{TRUE} values indicating
-voxels inside the noise ROI. Since the ROIs must not overlap, the masks must
+voxels inside the noise ROI (missing values in the mask are treated as
+\code{FALSE}). Since the ROIs must not overlap, the masks must
 be mutually exclusive with each other, and with \code{ROI_data}.
 
 (If \code{X} is a \code{"xifti"}, entries must be data matrices, since no

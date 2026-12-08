@@ -18,12 +18,18 @@ noise_PCs(
 across ROIs.}
 
 \item{center, scale}{Center the columns of the noise ROI data by their
-medians, and scale by their MADs? Default: \code{TRUE} for both.}
+medians, and scale by their MADs? Default: \code{TRUE} for both. Voxels
+which are constant (MAD of zero) or have missing values are removed, with
+a warning. Note that the MAD is computed after any centering, so with
+\code{center=FALSE} it is the median absolute value, not the median
+absolute deviation from the median; a constant, non-zero voxel is then not
+detected as constant.}
 
 \item{noise_nPC}{The number of PCs to compute for each noise ROI: a single
 number, or a list or vector with one entry per ROI. Values between 0 and 1
 represent the minimum proportion of variance explained by the PCs used for
-each noise ROI. Default: \code{5}.}
+each noise ROI. Default: \code{5}. At most as many PCs as the rank of the
+ROI data are returned, with a warning if more were requested.}
 
 \item{prelim_nuisance}{Nuisance signals to regress from the noise ROIs before
 computing the PCs. A \eqn{T} by \eqn{P} numeric matrix. Default:
@@ -32,7 +38,10 @@ computing the PCs. A \eqn{T} by \eqn{P} numeric matrix. Default:
 \value{
 A list with entries \code{"PCs"} (the noise PC scores), \code{"var"}
 (the variance of each PC) and \code{"vartotal"} (the total variance), each a
-list with one entry per noise ROI.
+list with one entry per noise ROI. The variances are sums of squares of
+the centered and scaled ROI data along each PC (the squared singular
+values): they are not divided by the number of timepoints. So
+\code{var / vartotal} is the proportion of variance explained by each PC.
 }
 \description{
 Computes the noise principal components (PCs) for aCompCor from the data of

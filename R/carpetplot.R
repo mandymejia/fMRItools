@@ -13,11 +13,11 @@
 #'  The quantiles are computed across the entire data matrix after any 
 #'  centering or scaling. 
 #' 
-#'  Must be between 0 and .49. If \code{0} or \code{NULL} (default), do not 
+#'  Must be between 0 and .49. If \code{0} or \code{NULL}, do not 
 #'  clamp the data values.
 #' @param fname A \code{.pdf} (highly recommended) or \code{.png} file path
-#'  to write the carpetplot to. If \code{NULL} (default), return the plot directly
-#'  instead of writing a file.
+#'  to write the carpetplot to. If \code{NULL} (default), draw the plot on the
+#'  current graphics device instead of writing a file.
 #' @param center,scale Center and scale the data? If \code{x} is fMRI data 
 #'  which has not otherwise been centered or scaled, it is recommended to center
 #'  but not scale it (default).
@@ -28,14 +28,16 @@
 #'  Colors will be assigned from the lowest to the highest data value, after 
 #'  any clamping of the data values by \code{qcut}.
 #' @param sortSub If \code{x} is a \code{"xifti"} object with subcortical data,
-#'  should the voxels be sorted by structure alphabetically? Default: \code{TRUE}.
+#'  should the voxels be sorted by structure, in the order of the levels of
+#'  the subcortical labels? Default: \code{TRUE}.
 #' @param ... Additional arguments to \code{pdf} or \code{png}, such as width
 #'  and height.
 #' 
 # @importFrom grDevices dev.off pdf png gray.colors
 #' 
 #' @importFrom stats quantile
-#' @return The image or \code{NULL, invisibly} if a file was written.
+#' @return \code{NULL}, invisibly. The plot is drawn on the current graphics
+#'  device, or written to \code{fname}.
 #' 
 #' @section References:
 #'  \itemize{
@@ -103,7 +105,9 @@ carpetplot <- function(
 
 #' Stacked carpetplot
 #' 
-#' Stacks carpetplots on top of one another by rbinding the matrices. 
+#' Stacks carpetplots on top of one another, by joining the columns
+#'  (locations) of the matrices. They must have the same number of rows
+#'  (timepoints).
 #' 
 #' @param x_list List of data matrices
 #' @param center,scale Center and scale the data? If \code{x} is fMRI data 
@@ -115,8 +119,9 @@ carpetplot <- function(
 #'  The quantiles are computed across the entire data matrix after any 
 #'  centering or scaling. 
 #' 
-#'  Must be between 0 and .49. If \code{0} or \code{NULL} (default), do not 
-#'  clamp the data values.
+#'  Must be between 0 and .49. If \code{0} or \code{NULL}, do not 
+#'  clamp the data values. The quantiles are computed separately for each
+#'  matrix.
 #' @param match_scale Match the scales of the carpetplots? Default: \code{TRUE}.
 #' @param nsep Equivalent number of data locations for size of gap between
 #'  carpetplots. Default: zero (no gap).

@@ -14,10 +14,10 @@
 #'  25, set \code{group_divs=c(1, 9, 16)}. Groups will be indicated by a color
 #'  bar along the left and top sides of the plot. Use \code{group_cols} to
 #'  change the colors. By default, \code{group_divs} is \code{NULL} (no groups).
-#' @param labs Labels to place along the y-axis? If \code{is.null(group_divs)},
-#'  this should be a character vector labeling each row of \code{mat}, or a
-#'  dot dot dot. If \code{!is.null(group_divs)}, this may alternatively be a
-#'  character vector labeling each group.
+#' @param labs Labels to place along the x- and y-axes. Default: \code{NULL}
+#'  (no labels). If \code{is.null(group_divs)}, this should be a character
+#'  vector labeling each row of \code{mat}. If \code{!is.null(group_divs)},
+#'  this may alternatively be a character vector labeling each group.
 #' @param uppertri_means Use the upper right triangle of the plot to show the
 #'  mean FC of each pair of groups indicated by \code{group_divs}? Each cell
 #'  above the diagonal is replaced with the mean of the block of the FC matrix
@@ -40,7 +40,8 @@
 #'  with the y-axis. The default for the x-axis is \code{0}, which also results
 #'  in labels almost flush with the x-axis.
 #'
-#' @return The plot
+#' @return The plot, a \code{"ggplot"} object. The \code{ggplot2} and
+#'  \code{ggcorrplot} packages are required.
 #' @export
 plot_FC_gg <- function(
   mat,

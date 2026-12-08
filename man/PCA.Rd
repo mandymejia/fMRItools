@@ -14,7 +14,7 @@ PCA(X, center = TRUE, Q = NULL, Q_max = 100, Vdim = 0)
 \code{FALSE} if already centered. Centered data is required to compute PCA.}
 
 \item{Q}{Number of latent dimensions to estimate. If \code{NULL} (default),
-estimated using PESEL (Sobczyka et al. 2020).}
+estimated using PESEL (Sobczyk et al. 2020).}
 
 \item{Q_max}{Maximal number of principal components for automatic
 dimensionality selection with PESEL. Default: \code{100}.}
@@ -26,9 +26,14 @@ save on memory. Note that the directions will be with respect to \code{X},
 not its covariance matrix.}
 }
 \value{
-The decomposition: a list with the eigenvalues \code{d}, the
-eigenvectors \code{u}, and (if \code{Vdim > 0}) the unit-norm principal
-directions \code{v}.
+The decomposition: a list with \code{d}, all \eqn{T} eigenvalues
+of the covariance matrix \code{crossprod(X)/(V-1)} in decreasing order
+(not only the first \code{Q}); \code{u}, its first \code{Q} eigenvectors
+(\eqn{T \times Q}); and \code{v}, the first \code{Vdim} unit-norm
+principal directions (\eqn{V \times Vdim}), or \code{NULL} if
+\code{Vdim} is \code{0}. So \code{X} is approximately
+\code{v \%*\% diag(sqrt(d[1:Q] * (V-1))) \%*\% t(u)}, if \code{Vdim} is
+\code{Q}.
 }
 \description{
 Efficient PCA for a tall matrix (many more rows than columns). Uses the

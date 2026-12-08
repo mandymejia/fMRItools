@@ -137,7 +137,7 @@ image_scale <- function(z, zlim, col = color_palette("Beach"),
 #' @param cols Character vector of colors for the color scale. Default:
 #'  \code{color_palette("Beach")}.
 #' @param cleg_ticks_by Spacing between ticks on the color legend. Default:
-#'  \code{range(zlim)/2}.
+#'  \code{diff(zlim)/2}.
 #' @param cleg_digits How many decimal digits for the color legend. Default:
 #'  \code{NULL} to set automatically.
 #' @param labels A character vector of length \code{length(lines)+1}, giving
@@ -149,6 +149,9 @@ image_scale <- function(z, zlim, col = color_palette("Beach"),
 #' @param lines_col,lines_lwd Color and line width of the \code{lines}. Default:
 #'  black lines of width \code{1}.
 #' @param cex Text size. Default: \code{0.8}.
+#'
+#' @return \code{NULL}, invisibly. The plot is drawn on the current graphics
+#'  device. The \code{graphics} and \code{grDevices} packages are required.
 #'
 #' @export
 plot_FC <- function(

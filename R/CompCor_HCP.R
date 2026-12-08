@@ -84,14 +84,15 @@ get_NIFTI_ROI_masks <- function(nii_labels, ROI_noise=c("wm_cort", "csf")){
 #'
 #'  Should be a list or numeric vector with the same length as
 #'  \code{ROI_noise}. It will be matched to each ROI based on the name of each
-#'  entry, or if the names are missing, the order of entries. If it is an
-#'  unnamed vector, its elements will be recycled. Default: \code{5} (compute
-#'  the top 5 PCs for each noise ROI).
+#'  entry, or if the names are missing, the order of entries. A single value
+#'  is used for every noise ROI. Default: \code{5} (compute the top 5 PCs for
+#'  each noise ROI). If more PCs are requested than the rank of a noise ROI's
+#'  data, only as many PCs as the rank are used, with a warning.
 #' @param noise_erosion  The number of voxel layers to erode the noise ROIs by.
 #'  Should be a list or numeric vector with the same length as
 #'  \code{ROI_noise}. It will be matched to each ROI based on the name of each
-#'  entry, or if the names are missing, the order of entries. If it is an
-#'  unnamed vector, its elements will be recycled. Default: \code{NULL}, which
+#'  entry, or if the names are missing, the order of entries. A single value
+#'  is used for every noise ROI. Default: \code{NULL}, which
 #'  will use a value of 0 (do not erode the noise ROIs).
 #' @param idx A numeric vector indicating the timepoints to use, or
 #'  \code{NULL} (default) to use all timepoints. (Indexing begins with 1, so
@@ -110,7 +111,8 @@ get_NIFTI_ROI_masks <- function(nii_labels, ROI_noise=c("wm_cort", "csf")){
 #'
 #' @return A \code{"CompCor_noise"} object: a list with entries \code{"PCs"}
 #'  (the noise PC scores for each noise ROI), \code{"var"} (the variance of
-#'  each PC), and \code{"ROI_noise"} (the noise ROI masks, after erosion). This
+#'  each PC, as a sum of squares: it is not divided by the number of
+#'  timepoints), and \code{"ROI_noise"} (the noise ROI masks, after erosion). This
 #'  is the same form as the \code{"noise"} entry of the result of
 #'  \code{\link{CompCor}}.
 #'
@@ -190,8 +192,9 @@ CompCor_HCP_calc <- function(
 #'  ROI components will be regressed. In the HCP, the corresponding file is
 #'  e.g.
 #'  "../Results/rfMRI_REST1_LR/rfMRI_REST1_LR_Atlas_MSMAll.dtseries.nii".
-#' @param noise The noise components, as returned by \code{\link{CompCor_HCP_calc}}
-#'  for a single \code{idx} (i.e. a list with an entry named \code{"PCs"}).
+#' @param noise The noise components, as returned by
+#'  \code{\link{CompCor_HCP_calc}} (i.e. a list with an entry named
+#'  \code{"PCs"}, a list of \eqn{T} by \eqn{Q_i} matrices).
 #' @param idx A numeric vector indicating the timepoints of \code{cii} to use,
 #'  or \code{NULL} (default) to use all timepoints. This should match the
 #'  timepoints used to compute \code{noise}.
@@ -204,6 +207,10 @@ CompCor_HCP_calc <- function(
 #'
 #'  An intercept is always included in the regression, so the data does not
 #'  need to be centered.
+#'
+#'  Note that if the CIFTI data has as many locations as timepoints (e.g.
+#'  parcellated data), it must be oriented with timepoints along the columns,
+#'  as usual for a \code{"xifti"}; see \code{\link{CompCor_clean}}.
 #' @param nuisance_too A matrix of nuisance signals to add to the nuisance
 #'  regression. Should have \eqn{T} rows. \code{NULL} to not add additional
 #'  nuisance regressors (default).

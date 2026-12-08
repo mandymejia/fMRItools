@@ -34,7 +34,9 @@ scaling will be used instead.
 points.) Default: \code{TRUE}.}
 }
 \value{
-Scale to units of percent local signal change and centers
+The centered and scaled \code{BOLD}, a \eqn{V \times T} matrix
+(transposed from the input, if \code{transpose} and there were more
+columns than rows).
 }
 \description{
 Scale the BOLD timeseries

@@ -26,12 +26,12 @@ equivalent to setting the color range between the 10\% and 90\% quantiles.
 The quantiles are computed across the entire data matrix after any
 centering or scaling.
 
-Must be between 0 and .49. If \code{0} or \code{NULL} (default), do not
+Must be between 0 and .49. If \code{0} or \code{NULL}, do not
 clamp the data values.}
 
 \item{fname}{A \code{.pdf} (highly recommended) or \code{.png} file path
-to write the carpetplot to. If \code{NULL} (default), return the plot directly
-instead of writing a file.}
+to write the carpetplot to. If \code{NULL} (default), draw the plot on the
+current graphics device instead of writing a file.}
 
 \item{center, scale}{Center and scale the data? If \code{x} is fMRI data
 which has not otherwise been centered or scaled, it is recommended to center
@@ -45,13 +45,15 @@ Colors will be assigned from the lowest to the highest data value, after
 any clamping of the data values by \code{qcut}.}
 
 \item{sortSub}{If \code{x} is a \code{"xifti"} object with subcortical data,
-should the voxels be sorted by structure alphabetically? Default: \code{TRUE}.}
+should the voxels be sorted by structure, in the order of the levels of
+the subcortical labels? Default: \code{TRUE}.}
 
 \item{...}{Additional arguments to \code{pdf} or \code{png}, such as width
 and height.}
 }
 \value{
-The image or \code{NULL, invisibly} if a file was written.
+\code{NULL}, invisibly. The plot is drawn on the current graphics
+device, or written to \code{fname}.
 }
 \description{
 Plot a matrix with \code{graphics::image}. For fMRI data, this is the

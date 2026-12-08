@@ -27,8 +27,9 @@ equivalent to setting the color range between the 10\% and 90\% quantiles.
 The quantiles are computed across the entire data matrix after any
 centering or scaling.
 
-Must be between 0 and .49. If \code{0} or \code{NULL} (default), do not
-clamp the data values.}
+Must be between 0 and .49. If \code{0} or \code{NULL}, do not
+clamp the data values. The quantiles are computed separately for each
+matrix.}
 
 \item{match_scale}{Match the scales of the carpetplots? Default: \code{TRUE}.}
 
@@ -41,5 +42,7 @@ carpetplots. Default: zero (no gap).}
 \code{NULL}, invisibly
 }
 \description{
-Stacks carpetplots on top of one another by rbinding the matrices.
+Stacks carpetplots on top of one another, by joining the columns
+(locations) of the matrices. They must have the same number of rows
+(timepoints).
 }

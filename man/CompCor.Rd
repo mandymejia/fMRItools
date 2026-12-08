@@ -42,10 +42,12 @@ three dimensions of \code{X}. Voxels in the data ROI should be indicated by
 will be set to \code{c(0, NA, NaN)} (include all voxels which are not constant
 \code{0}, \code{NA}, or \code{NaN}).
 
-If \code{X} is a \code{"xifti"} this must be the \code{brainstructures}
+If \code{X} is a file path to a CIFTI this must be the \code{brainstructures}
 argument to \code{ciftiTools::read_cifti}. If \code{"infer"} (default),
 \code{brainstructures} will be set to \code{"all"} (use both left and right
-cortex vertices, and subcortical voxels).
+cortex vertices, and subcortical voxels). If \code{X} is a \code{"xifti"}
+object, all of its data is used and this argument is ignored (unless it
+is \code{NULL}).
 
 If \code{NULL}, the data ROI will be empty. This is useful for obtaining just
 the noise ROI, if the data and noise are located in separate files.}
@@ -57,7 +59,9 @@ formats of the list entries depends on \code{X}:
 
 For all types of \code{X}, \code{ROI_noise} entries can be a matrix of noise
 ROI data. The matrix should have \eqn{T} rows, with each column being a
-data location's timeseries.
+data location's timeseries. (The one exception: if \code{X} is an array
+with a single slice, \eqn{I} by \eqn{J} by \eqn{T}, an \eqn{I} by \eqn{J}
+matrix is taken to be a mask.)
 
 If \code{X} is a matrix, entries can also indicate a noise ROI within \code{X}.
 These entries must be a length \eqn{V} logical vector with \code{TRUE} values
@@ -68,7 +72,8 @@ not overlap, the masks must be mutually exclusive with each other, and with
 If \code{X} is an array or NIFTI, entries can also indicate a noise ROI within \code{X}.
 These entries must be a logical array or (file path to) a 3D NIFTI with the
 same spatial dimensions as \code{X}, and with \code{TRUE} values indicating
-voxels inside the noise ROI. Since the ROIs must not overlap, the masks must
+voxels inside the noise ROI (missing values in the mask are treated as
+\code{FALSE}). Since the ROIs must not overlap, the masks must
 be mutually exclusive with each other, and with \code{ROI_data}.
 
 (If \code{X} is a \code{"xifti"}, entries must be data matrices, since no
@@ -82,15 +87,16 @@ proportion of variance explained.
 
 Should be a list or numeric vector with the same length as \code{ROI_noise}.
 It will be matched to each ROI based on the name of each entry, or if the
-names are missing, the order of entries. If it is an unnamed vector, its
-elements will be recycled. Default: \code{5} (compute the top 5 PCs for
-each noise ROI).}
+names are missing, the order of entries. A single value is used for every
+noise ROI. Default: \code{5} (compute the top 5 PCs for each noise ROI).
+If more PCs are requested than the rank of a noise ROI's data (at most its
+number of voxels), only as many PCs as the rank are used, with a warning.}
 
 \item{noise_erosion}{The number of voxel layers to erode the noise ROIs by.
 Should be a list or numeric vector with the same length as \code{ROI_noise}.
 It will be matched to each ROI based on the name of each entry, or if the
-names are missing, the order of entries. If it is an unnamed vector, its
-elements will be recycled. Default: \code{NULL}, which will use a value of
+names are missing, the order of entries. A single value is used for every
+noise ROI. Default: \code{NULL}, which will use a value of
 0 (do not erode the noise ROIs). Note that noise erosion can only be
 performed if the noise ROIs are volumetric.}
 
@@ -106,7 +112,8 @@ computing the PCs. Should be a \eqn{T} by \eqn{P} numeric matrix where
 
 \item{nuisance}{Nuisance signals to regress from each data column in addition
 to the noise ROI PCs. Should be a \eqn{T} by \eqn{N} numeric matrix where
-\eqn{N} represents the number of nuisance signals. To not perform any nuisance
+\eqn{N} represents the number of nuisance signals (or a length \eqn{T}
+vector for a single signal). To not perform any nuisance
 regression set this argument to \code{NULL}, \code{0}, or \code{FALSE}.
 Default: \code{NULL}.}
 }
@@ -121,7 +128,8 @@ noise PC regressed from it. This entry will be \code{NULL} if there was no
 data.
 
 The entry \code{"noise"} is a \code{"CompCor_noise"} object: a list with the
-noise PC scores (\code{"PCs"}), their corresponding variance (\code{"var"}),
+noise PC scores (\code{"PCs"}), their corresponding variance (\code{"var"},
+as a sum of squares: it is not divided by the number of timepoints),
 and their ROI mask (\code{"ROI_noise"}), for each noise ROI.
 
 If the data ROI is not all \code{TRUE}, the entry \code{"ROI_data"} will have

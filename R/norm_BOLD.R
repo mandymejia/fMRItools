@@ -33,7 +33,8 @@
 #'  \code{BOLD} session irregardless of \code{drop_first}. The indices will be
 #'  adjusted automatically if \code{drop_first>0}.
 #' @param TR The temporal resolution of the data, i.e. the time between volumes,
-#'  in seconds. \code{TR} is required for detrending with \code{hpf}.
+#'  in seconds. \code{TR} is required for temporal filtering with \code{hpf}
+#'  or \code{lpf}.
 #' @param hpf,lpf The frequencies at which to apply temporal filtering to the
 #'  data during pre-processing, in Hertz. Set either to \code{NULL} to disable.
 #'  Default: \code{0.01} Hz highpass filter, and \code{NULL} for the lowpass
@@ -42,13 +43,15 @@
 #'  by a non-linear filter: \code{\link{fsl_bptf}}.
 #' 
 #'  Note the \code{TR} argument is required for temporal filtering. If
-#'  \code{TR} is not provided, an error is raised if \code{hpf} and \code{lpf}
-#'  have been set.
+#'  \code{TR} is not provided, an error is raised if \code{hpf} or \code{lpf}
+#'  have been set, with one exception: if \code{hpf} is left at its default
+#'  value of \code{0.01}, highpass filtering is skipped, with a message.
 #' @param center_rows,center_cols Center BOLD data across rows (each data
 #'  location's time series) or columns (each time point's image)? Default:
 #'  \code{TRUE} for row centering, and \code{FALSE} for column centering.
 #' @param scale_by Scale the BOLD at each voxel based on either its
-#'  \code{"mean"} (default), its \code{"sd"}, or do not scale (\code{"none"}).
+#'  \code{"mean"} (default), its \code{"sd"}, a custom measure
+#'  (\code{"FUN"}: see \code{scale_FUN}), or do not scale (\code{"none"}).
 #'  Mean scaling cannot be used if the \code{BOLD} have already been de-meaned.
 #' @param scale_sm_FWHM Full width at half maximum (FWHM) for smoothing the
 #'  estimates of scale across brain locations (see \code{scale_by}), to reduce
@@ -70,9 +73,19 @@
 #' @param give_stats Return the intercept, residual SD estimates, and full
 #'  design matrix from the nuisance regression? Default: \code{FALSE}
 #' 
-#' @return Normalized BOLD data matrix (\eqn{V \times T}), or if \code{give_stats},
-#'  a list with three elements: the normed BOLD, the intercept estimate, and the
-#'  residual SD estimate.
+#' @return The normalized BOLD data matrix (\eqn{V \times T'}), returned
+#'  invisibly. The volumes which were dropped (\code{drop_first}) or scrubbed
+#'  (\code{scrub}) are removed, so \eqn{T'} is the number of remaining volumes.
+#'
+#'  If \code{give_stats}, instead a list (also returned invisibly) with
+#'  entries \code{"BOLD"} (the normalized BOLD), \code{"mu"} (the intercept
+#'  estimate at each location), \code{"sd"} (the residual SD estimate at each
+#'  location), \code{"nmat"} (the design matrix of the nuisance regression: one row
+#'  for each volume after \code{drop_first}, and columns for the intercept,
+#'  the DCT bases, \code{nuisance}, and the spike regressors for the scrubbed
+#'  volumes), and, unless \code{scale_by} is \code{"none"},
+#'  \code{"scale_meas"} (the measure of scale that each location was divided
+#'  by, after any smoothing).
 #'
 #' @importFrom matrixStats rowVars
 #' @export

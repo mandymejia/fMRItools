@@ -5,6 +5,14 @@
 #'  and the values in the upper triangle are copied to the lower triangle so 
 #'  that the result is symmetric. 
 #'
+#' The values fill the upper triangle column by column (as with
+#'  \code{upper.tri}), which is the order \code{\link{mat2UT}} returns them
+#'  in. Note that the defaults of the two functions differ: \code{mat2UT}
+#'  excludes the diagonal by default, whereas \code{UT2mat} expects it by
+#'  default. So for a symmetric matrix \code{x}, \code{UT2mat(mat2UT(x, diag=TRUE))}
+#'  gives back \code{x}, and so does \code{UT2mat(mat2UT(x), diag=diag(x))};
+#'  but \code{UT2mat(mat2UT(x))} is an error or a smaller matrix.
+#'
 #' @param x A vector of values for the upper triangular elements of the desired
 #'  square matrix.
 #' @param diag The values to put on the diagonal, or \code{"x"} (default) if
@@ -12,7 +20,9 @@
 #' @param LT The values to put on the lower triangle, or \code{"x"} (default)
 #'  to use the upper triangular values such that the result is symmetric.
 #'  (\code{LT} should not contain the diagonal values, which are provided with
-#'  \code{diag} or \code{x}).
+#'  \code{diag} or \code{x}). A vector of values fills the lower triangle
+#'  column by column (as with \code{lower.tri}), which is not the transpose
+#'  of the order for the upper triangle.
 #' 
 #' 
 #' @export
@@ -78,10 +88,11 @@ UT2mat <- function(x, diag="x", LT="x") {
 #'
 #' @description Returns the vectorized upper triangle of a square matrix
 #' @param x A square matrix
-#' @param diag Get the diagonal values too? Default: \code{FALSE}
+#' @param diag Get the diagonal values too? Default: \code{FALSE}. (Note that
+#'  \code{\link{UT2mat}} expects the diagonal values by default.)
 #' 
 #' @export
-#' @return The vectorized upper triangle of x.  
+#' @return The vectorized upper triangle of x, column by column.
 #'
 mat2UT <- function(x, diag=FALSE){
   x[upper.tri(x, diag=diag)]  

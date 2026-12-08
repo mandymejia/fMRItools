@@ -7,10 +7,13 @@
 mean_squares(vd)
 }
 \arguments{
-\item{vd}{The variance decomposition}
+\item{vd}{The variance decomposition, from \code{\link{var_decomp}}.}
 }
 \value{
-The mean squares
+The mean squares: a list with, for each variable, \code{MST}
+(total), \code{MSW} (within subjects), \code{MSB} (between subjects),
+\code{MSM} (between measurements), and \code{MSR} (residual). They are
+\code{NA} for a variable with fewer than two subjects.
 }
 \description{
 Compute mean squares from variance decomposition

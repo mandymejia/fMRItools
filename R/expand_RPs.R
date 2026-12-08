@@ -8,7 +8,10 @@
 #' @return A \eqn{T \times 4N} numeric matrix, with the first \eqn{N} columns
 #'  being the original \code{RPs}, the next \eqn{N} being the differences,
 #'  the next \eqn{N} being the squares, and the last \eqn{N} being the
-#'  squared differences.
+#'  squared differences. The differences are backward differences, with zero
+#'  for the first timepoint. If \code{RPs} has column names, the new columns
+#'  are named with the suffixes \code{"_d"}, \code{"_sq"}, and
+#'  \code{"_d_sq"}.
 #'
 #' @export
 #'

@@ -2,22 +2,26 @@
 #' 
 #' Filter out frequencies within a given range using a Chebyshev Type II 
 #'  stopband. Essentially a convenience wrapper for the 
-#'  \code{\link[gsignal]{cheby2}} function. 
+#'  \code{\link[gsignal]{cheby2}} function: a second-order filter is designed
+#'  and applied forward and backward (\code{\link[gsignal]{filtfilt}}), so
+#'  that there is no phase shift.
 #' 
 #' @param X A numeric matrix, with each column being a timeseries to apply
 #'  the stopband filter. For fMRI data, \code{X} should be \code{T} timepoints
-#'  by \code{V} brain locations.
-#' @param TR The time step between adjacent rows of \code{x}, in seconds
-#' @param f1,f2 The frequency limits for the filter, in Hz. \code{f1 < f2}
-#' @param Rs The amount of attenuation of the stopband ripple, in dB
+#'  by \code{V} brain locations. A vector is treated as a single timeseries.
+#'  At least six timepoints are required. Missing values are not supported:
+#'  they spread to the whole timeseries.
+#' @param TR The time step between adjacent rows of \code{X}, in seconds
+#' @param f1,f2 The frequency limits for the filter, in Hz. \code{f1 < f2},
+#'  and \code{f2} must be less than the Nyquist frequency, \code{1/(2*TR)}.
+#' @param Rs The minimum attenuation in the stopband, in dB. Default:
+#'  \code{20}.
 #' 
-#' @return The filtered data
+#' @return The filtered data, a numeric matrix with the dimensions of \code{X}.
 #' @export
 #' 
 #' @examples
 #' if (requireNamespace("gsignal", quietly=TRUE)) {
-#'  n_voxels = 1e4
-#'  n_timepoints = 100
 #'  X = cbind(arima.sim(n=100, list(ar=.6)), arima.sim(n=100, list(ar=.6)))
 #'  Y = bandstop_filter(X, .72, .31, .43)
 #' }

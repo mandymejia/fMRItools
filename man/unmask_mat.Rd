@@ -10,7 +10,7 @@ unmask_mat(x, mask, mask_dim = 1, fill = NA)
 \item{x}{The data matrix to unmask.}
 
 \item{mask}{The logical mask: the number of \code{TRUE} values should match
-the size of the (\code{mask_dim})th dimension in \code{dat}.}
+the size of the (\code{mask_dim})th dimension in \code{x}.}
 
 \item{mask_dim}{Rows, \code{1} (default), or columns, \code{2}.}
 

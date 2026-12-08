@@ -9,10 +9,11 @@ mat2UT(x, diag = FALSE)
 \arguments{
 \item{x}{A square matrix}
 
-\item{diag}{Get the diagonal values too? Default: \code{FALSE}}
+\item{diag}{Get the diagonal values too? Default: \code{FALSE}. (Note that
+\code{\link{UT2mat}} expects the diagonal values by default.)}
 }
 \value{
-The vectorized upper triangle of x.
+The vectorized upper triangle of x, column by column.
 }
 \description{
 Returns the vectorized upper triangle of a square matrix

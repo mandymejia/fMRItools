@@ -60,7 +60,8 @@ Note that indices are counted beginning with the first index in the
 adjusted automatically if \code{drop_first>0}.}
 
 \item{TR}{The temporal resolution of the data, i.e. the time between volumes,
-in seconds. \code{TR} is required for detrending with \code{hpf}.}
+in seconds. \code{TR} is required for temporal filtering with \code{hpf}
+or \code{lpf}.}
 
 \item{hpf, lpf}{The frequencies at which to apply temporal filtering to the
 data during pre-processing, in Hertz. Set either to \code{NULL} to disable.
@@ -70,11 +71,13 @@ of discrete cosine transform (DCT) bases. Lowpass filtering is accomplished
 by a non-linear filter: \code{\link{fsl_bptf}}.
 
 Note the \code{TR} argument is required for temporal filtering. If
-\code{TR} is not provided, an error is raised if \code{hpf} and \code{lpf}
-have been set.}
+\code{TR} is not provided, an error is raised if \code{hpf} or \code{lpf}
+have been set, with one exception: if \code{hpf} is left at its default
+value of \code{0.01}, highpass filtering is skipped, with a message.}
 
 \item{scale_by}{Scale the BOLD at each voxel based on either its
-\code{"mean"} (default), its \code{"sd"}, or do not scale (\code{"none"}).
+\code{"mean"} (default), its \code{"sd"}, a custom measure
+(\code{"FUN"}: see \code{scale_FUN}), or do not scale (\code{"none"}).
 Mean scaling cannot be used if the \code{BOLD} have already been de-meaned.}
 
 \item{scale_sm_FWHM}{Full width at half maximum (FWHM) for smoothing the
@@ -100,9 +103,14 @@ is equivalent to performing global signal regression. Default:
 }
 \value{
 A list containing
-the subject-level independent components \strong{S} (\eqn{Q \times V}),
-and subject-level mixing matrix \strong{A} (\eqn{TxQ}).
+the subject-level maps \strong{S} (\eqn{Q \times V}, where \eqn{Q} is the
+number of parcels), the parcel timeseries \strong{A}
+(\eqn{T \times Q}), whose columns are centered and scaled to unit
+variance, and \strong{A2} (\eqn{T \times Q}), the timeseries re-estimated
+by regressing the BOLD data on \strong{S} (not centered or scaled).
 }
 \description{
-Perform multiple regression for parcel data.
+Perform dual regression for parcel data. In place of the first regression,
+the timeseries of each parcel is the median across its locations of the
+BOLD data, after removing each volume's mean across all locations.
 }

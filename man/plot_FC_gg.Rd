@@ -38,10 +38,10 @@ element in each group. For example, if the groups are 1-8, 9-15, and 16 to
 bar along the left and top sides of the plot. Use \code{group_cols} to
 change the colors. By default, \code{group_divs} is \code{NULL} (no groups).}
 
-\item{labs}{Labels to place along the y-axis? If \code{is.null(group_divs)},
-this should be a character vector labeling each row of \code{mat}, or a
-dot dot dot. If \code{!is.null(group_divs)}, this may alternatively be a
-character vector labeling each group.}
+\item{labs}{Labels to place along the x- and y-axes. Default: \code{NULL}
+(no labels). If \code{is.null(group_divs)}, this should be a character
+vector labeling each row of \code{mat}. If \code{!is.null(group_divs)},
+this may alternatively be a character vector labeling each group.}
 
 \item{uppertri_means}{Use the upper right triangle of the plot to show the
 mean FC of each pair of groups indicated by \code{group_divs}? Each cell
@@ -70,7 +70,8 @@ with the y-axis. The default for the x-axis is \code{0}, which also results
 in labels almost flush with the x-axis.}
 }
 \value{
-The plot
+The plot, a \code{"ggplot"} object. The \code{ggplot2} and
+\code{ggcorrplot} packages are required.
 }
 \description{
 Plot a FC matrix.

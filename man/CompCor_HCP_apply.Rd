@@ -20,8 +20,9 @@ ROI components will be regressed. In the HCP, the corresponding file is
 e.g.
 "../Results/rfMRI_REST1_LR/rfMRI_REST1_LR_Atlas_MSMAll.dtseries.nii".}
 
-\item{noise}{The noise components, as returned by \code{\link{CompCor_HCP_calc}}
-for a single \code{idx} (i.e. a list with an entry named \code{"PCs"}).}
+\item{noise}{The noise components, as returned by
+\code{\link{CompCor_HCP_calc}} (i.e. a list with an entry named
+\code{"PCs"}, a list of \eqn{T} by \eqn{Q_i} matrices).}
 
 \item{idx}{A numeric vector indicating the timepoints of \code{cii} to use,
 or \code{NULL} (default) to use all timepoints. This should match the
@@ -36,7 +37,11 @@ indicate the number of cosine bases. Use \code{0} (default) to forgo
 detrending.
 
 An intercept is always included in the regression, so the data does not
-need to be centered.}
+need to be centered.
+
+Note that if the CIFTI data has as many locations as timepoints (e.g.
+parcellated data), it must be oriented with timepoints along the columns,
+as usual for a \code{"xifti"}; see \code{\link{CompCor_clean}}.}
 
 \item{nuisance_too}{A matrix of nuisance signals to add to the nuisance
 regression. Should have \eqn{T} rows. \code{NULL} to not add additional

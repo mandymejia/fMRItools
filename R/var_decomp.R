@@ -9,7 +9,13 @@
 #' @param verbose If \code{TRUE}, display progress of algorithm. Default:
 #'  \code{FALSE}.
 #' @export
-#' @return The variance decomposition.
+#' @return The variance decomposition: a list with \code{nS}, the number of
+#'  subjects with complete data for each variable; \code{nM}, the number of
+#'  measurements; \code{grand_mean}, the mean of each variable; and the sums of
+#'  squares for each variable: total (\code{SST}), between subjects
+#'  (\code{SSB}), within subjects (\code{SSW}), between measurements
+#'  (\code{SSM}), and residual (\code{SSR}), where \code{SST = SSB + SSW} and
+#'  \code{SSW = SSM + SSR}.
 var_decomp <- function(x, verbose=FALSE) {
 
   # Get data dimensions.
@@ -80,9 +86,12 @@ var_decomp <- function(x, verbose=FALSE) {
 }
 
 #' Compute mean squares from variance decomposition
-#' @param vd The variance decomposition
+#' @param vd The variance decomposition, from \code{\link{var_decomp}}.
 #' @export
-#' @return The mean squares
+#' @return The mean squares: a list with, for each variable, \code{MST}
+#'  (total), \code{MSW} (within subjects), \code{MSB} (between subjects),
+#'  \code{MSM} (between measurements), and \code{MSR} (residual). They are
+#'  \code{NA} for a variable with fewer than two subjects.
 mean_squares <- function(vd){
   n <- vd$nS; v <- vd$nM
   n[n < 2] <- NA  # need >= 2 subjects

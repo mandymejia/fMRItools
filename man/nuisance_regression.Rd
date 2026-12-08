@@ -7,12 +7,17 @@
 nuisance_regression(Y, design)
 }
 \arguments{
-\item{Y}{The \eqn{T \times V} or \eqn{V \times T} data.}
+\item{Y}{The \eqn{T \times V} or \eqn{V \times T} data. The orientation
+is determined by which dimension matches the number of rows of
+\code{design}: if both do (a square \code{Y}), it is taken to be
+\eqn{T \times V}.}
 
-\item{design}{The \eqn{T \times Q} matrix of nuisance regressors.}
+\item{design}{The \eqn{T \times Q} matrix of nuisance regressors. It does
+not need to be full rank: redundant columns are handled.}
 }
 \value{
-The data after nuisance regression.
+The data after nuisance regression, in the orientation of
+\code{Y}.
 }
 \description{
 Performs nuisance regression. Important note: the data and design matrix must

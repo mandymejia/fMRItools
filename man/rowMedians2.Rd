@@ -10,6 +10,9 @@ rowMedians2(x, na.rm = FALSE, ...)
 \item{x}{The data matrix}
 
 \item{na.rm}{Ignore NA values? Default: \code{FALSE}}
+
+\item{...}{Additional arguments to \code{matrixStats::rowMedians} or
+\code{median}.}
 }
 \value{
 The row medians of \code{x}.

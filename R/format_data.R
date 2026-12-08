@@ -1,7 +1,9 @@
 #' Format data for pscrub and CompCor
 #'
-#' @param X description
-#' @param ROI_data,ROI_noise description
+#' Reads in the data if it is a file, and separates it into the data ROI and
+#'  the noise ROIs, each as a timepoints by locations matrix.
+#'
+#' @inheritParams data_CompCor_Params
 #' @param noise_nPC The number of principal components to compute for each noise
 #'  ROI. Alternatively, values between 0 and 1, in which case they will 
 #'  represent the minimum proportion of variance explained by the PCs used for
@@ -10,17 +12,22 @@
 #' 
 #'  Should be a list or numeric vector with the same length as \code{ROI_noise}. 
 #'  It will be matched to each ROI based on the name of each entry, or if the 
-#'  names are missing, the order of entries. If it is an unnamed vector, its
-#'  elements will be recycled. Default: \code{5} (compute the top 5 PCs for 
-#'  each noise ROI).
+#'  names are missing, the order of entries. A single value is used for every
+#'  noise ROI. Default: \code{5} (compute the top 5 PCs for each noise ROI).
 #' @param noise_erosion The number of voxel layers to erode the noise ROIs by. 
 #'  Should be a list or numeric vector with the same length as \code{ROI_noise}. 
 #'  It will be matched to each ROI based on the name of each entry, or if the 
-#'  names are missing, the order of entries. If it is an unnamed vector, its 
-#'  elements will be recycled. Default: \code{NULL}, which will use a value of
+#'  names are missing, the order of entries. A single value is used for every
+#'  noise ROI. Default: \code{NULL}, which will use a value of
 #'  0 (do not erode the noise ROIs).
 #'
-#' @return A list with components "X", "X_noise", "ROI_data", and "ROI_noise"
+#' @return A list with components \code{"X"} (the \eqn{T} by \eqn{V} matrix of
+#'  the data in the data ROI), \code{"X_noise"} (a list with the \eqn{T} by
+#'  \eqn{V_{noise}} data matrix of each noise ROI), \code{"ROI_data"} (the
+#'  data ROI mask), \code{"ROI_noise"} (a list of the noise ROI masks, after
+#'  erosion; noise ROIs which were provided as data matrices are not
+#'  included), \code{"noise_nPC"} and \code{"noise_erosion"} (lists with the
+#'  value for each noise ROI).
 #' 
 #' @keywords internal
 format_data <- function(X, ROI_data="infer", ROI_noise=NULL, noise_nPC=5, noise_erosion=NULL){

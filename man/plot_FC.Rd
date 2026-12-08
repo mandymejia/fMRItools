@@ -35,7 +35,7 @@ values between -1 and 1.}
 \code{color_palette("Beach")}.}
 
 \item{cleg_ticks_by}{Spacing between ticks on the color legend. Default:
-\code{range(zlim)/2}.}
+\code{diff(zlim)/2}.}
 
 \item{cleg_digits}{How many decimal digits for the color legend. Default:
 \code{NULL} to set automatically.}
@@ -52,6 +52,10 @@ individual row and column.}
 black lines of width \code{1}.}
 
 \item{cex}{Text size. Default: \code{0.8}.}
+}
+\value{
+\code{NULL}, invisibly. The plot is drawn on the current graphics
+device. The \code{graphics} and \code{grDevices} packages are required.
 }
 \description{
 Plot a functional connectivity matrix.

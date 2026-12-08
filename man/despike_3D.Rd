@@ -41,9 +41,10 @@ points and \code{"OLD"} otherwise, as AFNI does.}
 Default: \code{FALSE}.}
 
 \item{corder}{The number of sine/cosine pairs in the curve (AFNI's
-\code{-corder}). Default: \code{NULL} to use \code{round(length(Yt)/30)}
-(at most 50 for the \code{"OLD"} method). Ignored if \code{basis} is
-provided.}
+\code{-corder}). Default: \code{NULL} to use the number of timepoints
+divided by 30, rounded (at most 50 for the \code{"OLD"} method; this cap
+applies only to the default, not to a value provided here). Ignored if
+\code{basis} is provided.}
 }
 \value{
 The despiked data, with the same dimensions as \code{Yt}.

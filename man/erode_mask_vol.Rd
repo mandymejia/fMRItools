@@ -21,7 +21,9 @@ array with \code{TRUE} values for in-mask voxels, use
 }
 \value{
 The eroded \code{vol}. It is the same as \code{vol}, but eroded
-voxels are replaced with \code{out_of_mask_val[1]}.
+voxels are replaced with \code{out_of_mask_val[1]}. Voxels beyond the
+edges of the array count as in-mask, so an in-mask voxel on a face of the
+array is not eroded because of that face.
 }
 \description{
 Erode a volumetric mask by a certain number of voxel layers. For each layer,

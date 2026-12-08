@@ -201,7 +201,7 @@ all_binary <- function(x, logical_ok=TRUE){
 #' @param TOL minimum range of \code{x} to be considered non-constant.
 #'  Default: \code{1e-8}
 #' 
-#' @return Is \code{x} constant? 
+#' @return Is \code{x} constant? \code{NA} if \code{x} has missing values.
 #' 
 #' @export
 is_constant <- function(x, TOL=1e-8) {

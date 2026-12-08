@@ -1,3 +1,23 @@
+# 0.10.1
+
+Changes in results:
+
+* `dct_bases()`: there are `T_ - 1` bases, so index `T_` is now an error (it was a column of zeros). `temporal_filter()` with `lpf` no longer includes that column, which had changed the lowpass-filtered result.
+* `norm_BOLD()`: one pivoted QR for the nuisance regression, intercept and residual SD. The `nuisance` regressors are centered, so `mu` is the mean level of the BOLD signal.
+* `plot_FC_gg()`: the x-axis labels were mirrored; `uppertri_means` averaged the wrong cells. The block means now exclude the diagonal.
+* `match_nets()`: parcels are identified by their values rather than assumed to be `1:max`; returns the key of the matching parcel in `B`, and `NA` for no overlap. Much faster for two parcellations.
+* `as.matrix_ifti()`: `TbyV` is honored for every format; an input which cannot be converted is an error.
+* `expand_RPs()`: unique column names (`_d`, `_sq`, `_d_sq`).
+* `noise_PCs()`: no more PCs than the rank of the noise ROI data; voxels with missing values are removed.
+* `crop_vol()`: crops to the first and last non-empty slices, so that `pad_vol()` restores the original.
+
+Other:
+
+* `despike_3D()` accepts a matrix of time series, with one shared fit for the `"NEW"` method.
+* `fsl_bptf()`: faster when both filters are used; accepts a vector or data.frame.
+* Many fixes for edge cases (single voxels, timepoints, groups or rows; `NA` values; data.frame input) in the CompCor, volume, plotting and filtering functions.
+* Documentation corrected to match the code.
+
 # 0.10.0
 
 * `fsl_bptf()` and `fmat_mult()`: `out_idx_by_var` now defaults to the orientation of the input data, so the output is no longer transposed by default when `dat_idx_by_var=FALSE`. To get the old behavior, set `out_idx_by_var=TRUE`.

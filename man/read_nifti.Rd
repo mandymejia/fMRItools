@@ -10,13 +10,14 @@ read_nifti(nifti_fname)
 \item{nifti_fname}{The file name of the NIFTI.}
 }
 \value{
-The NIFTI
+The NIFTI: a \code{"niftiImage"} array if read with \code{RNifti},
+or a \code{"nifti"} object if read with \code{oro.nifti}.
 }
 \description{
 Tries \code{RNifti::readNifti}, then \code{oro.nifti::readNIfTI}. If
 neither package is available an error is raised.
 }
 \details{
-For \code{oro.nifti::readNIFTI} the argument
+For \code{oro.nifti::readNIfTI} the argument
 \code{reorient=FALSE} will be used.
 }

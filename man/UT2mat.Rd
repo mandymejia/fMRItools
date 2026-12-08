@@ -16,7 +16,9 @@ square matrix.}
 \item{LT}{The values to put on the lower triangle, or \code{"x"} (default)
 to use the upper triangular values such that the result is symmetric.
 (\code{LT} should not contain the diagonal values, which are provided with
-\code{diag} or \code{x}).}
+\code{diag} or \code{x}). A vector of values fills the lower triangle
+column by column (as with \code{lower.tri}), which is not the transpose
+of the order for the upper triangle.}
 }
 \value{
 A square matrix.
@@ -26,6 +28,15 @@ Creates a square matrix from a vector which gives the values for the upper
 triangle. By default, the vector is expected to include the diagonal values,
 and the values in the upper triangle are copied to the lower triangle so
 that the result is symmetric.
+}
+\details{
+The values fill the upper triangle column by column (as with
+\code{upper.tri}), which is the order \code{\link{mat2UT}} returns them
+in. Note that the defaults of the two functions differ: \code{mat2UT}
+excludes the diagonal by default, whereas \code{UT2mat} expects it by
+default. So for a symmetric matrix \code{x}, \code{UT2mat(mat2UT(x, diag=TRUE))}
+gives back \code{x}, and so does \code{UT2mat(mat2UT(x), diag=diag(x))};
+but \code{UT2mat(mat2UT(x))} is an error or a smaller matrix.
 }
 \examples{
  UT2mat(seq(10)) # defaults: diag="x", LT="x"

@@ -7,7 +7,9 @@
 validate_design_mat(design, T_ = NULL)
 }
 \arguments{
-\item{design}{The design matrix}
+\item{design}{The design matrix: a numeric matrix, data.frame, or vector
+(a single column). Can also be \code{1} for an intercept only, if
+\code{T_} is provided.}
 
 \item{T_}{the expected number of rows in \code{design}. Default:
 \code{NULL} (no expected value to validate).}
@@ -18,5 +20,7 @@ The (modified) design matrix
 \description{
 Coerces \code{design} to a numeric matrix, and optionally checks that the
 number of rows is as expected. Sets constant-valued columns to 1, and scales
-all other columns.
+all other columns (centers each on its mean and divides it by its standard
+deviation). Note that every constant column is set to 1, including a
+column of zeros. Missing or infinite values are an error.
 }

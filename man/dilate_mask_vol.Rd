@@ -20,7 +20,7 @@ logical array with \code{TRUE} values for in-mask voxels, use
 
 \item{new_val}{Value for voxels newly added to the mask. Default: \code{1}.
 If \code{vol} is simply a logical array with \code{TRUE} values for
-in-mask voxels, use \code{new_val=1}.}
+in-mask voxels, use \code{new_val=TRUE}.}
 }
 \value{
 The dilated \code{vol}. It is the same as \code{vol}, but dilated

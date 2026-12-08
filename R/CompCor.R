@@ -42,18 +42,27 @@ new_CompCor_noise <- function(PCs, var, ROI_noise) {
 #'  \eqn{V} matrix (timepoints by voxels), with \eqn{V} possibly differing
 #'  across ROIs.
 #' @param center,scale Center the columns of the noise ROI data by their
-#'  medians, and scale by their MADs? Default: \code{TRUE} for both.
+#'  medians, and scale by their MADs? Default: \code{TRUE} for both. Voxels
+#'  which are constant (MAD of zero) or have missing values are removed, with
+#'  a warning. Note that the MAD is computed after any centering, so with
+#'  \code{center=FALSE} it is the median absolute value, not the median
+#'  absolute deviation from the median; a constant, non-zero voxel is then not
+#'  detected as constant.
 #' @param noise_nPC The number of PCs to compute for each noise ROI: a single
 #'  number, or a list or vector with one entry per ROI. Values between 0 and 1
 #'  represent the minimum proportion of variance explained by the PCs used for
-#'  each noise ROI. Default: \code{5}.
+#'  each noise ROI. Default: \code{5}. At most as many PCs as the rank of the
+#'  ROI data are returned, with a warning if more were requested.
 #' @param prelim_nuisance Nuisance signals to regress from the noise ROIs before
 #'  computing the PCs. A \eqn{T} by \eqn{P} numeric matrix. Default:
 #'  \code{NULL} (do not do any preliminary nuisance regression).
 #'
 #' @return A list with entries \code{"PCs"} (the noise PC scores), \code{"var"}
 #'  (the variance of each PC) and \code{"vartotal"} (the total variance), each a
-#'  list with one entry per noise ROI.
+#'  list with one entry per noise ROI. The variances are sums of squares of
+#'  the centered and scaled ROI data along each PC (the squared singular
+#'  values): they are not divided by the number of timepoints. So
+#'  \code{var / vartotal} is the proportion of variance explained by each PC.
 #'
 #' @keywords internal
 noise_PCs <- function(
@@ -283,7 +292,8 @@ CompCor_clean <- function(X, noise, DCT=0, nuisance=NULL){
 #'  \code{NULL} (do not do any preliminary nuisance regression).
 #' @param nuisance Nuisance signals to regress from each data column in addition
 #'  to the noise ROI PCs. Should be a \eqn{T} by \eqn{N} numeric matrix where
-#'  \eqn{N} represents the number of nuisance signals. To not perform any nuisance
+#'  \eqn{N} represents the number of nuisance signals (or a length \eqn{T}
+#'  vector for a single signal). To not perform any nuisance
 #'  regression set this argument to \code{NULL}, \code{0}, or \code{FALSE}.
 #'  Default: \code{NULL}.
 #' @return A list with entries \code{"data"}, \code{"noise"}, and potentially
@@ -296,7 +306,8 @@ CompCor_clean <- function(X, noise, DCT=0, nuisance=NULL){
 #'  data.
 #'
 #'  The entry \code{"noise"} is a \code{"CompCor_noise"} object: a list with the
-#'  noise PC scores (\code{"PCs"}), their corresponding variance (\code{"var"}),
+#'  noise PC scores (\code{"PCs"}), their corresponding variance (\code{"var"},
+#'  as a sum of squares: it is not divided by the number of timepoints),
 #'  and their ROI mask (\code{"ROI_noise"}), for each noise ROI.
 #'
 #'  If the data ROI is not all \code{TRUE}, the entry \code{"ROI_data"} will have

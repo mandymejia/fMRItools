@@ -15,7 +15,13 @@ variable exists.)}
 \code{FALSE}.}
 }
 \value{
-The variance decomposition.
+The variance decomposition: a list with \code{nS}, the number of
+subjects with complete data for each variable; \code{nM}, the number of
+measurements; \code{grand_mean}, the mean of each variable; and the sums of
+squares for each variable: total (\code{SST}), between subjects
+(\code{SSB}), within subjects (\code{SSW}), between measurements
+(\code{SSM}), and residual (\code{SSR}), where \code{SST = SSB + SSW} and
+\code{SSW = SSM + SSR}.
 }
 \description{
 Calculate the various ANOVA sums of squares for repeated measures data.

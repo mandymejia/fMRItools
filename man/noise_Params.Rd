@@ -12,15 +12,16 @@ proportion of variance explained.
 
 Should be a list or numeric vector with the same length as \code{ROI_noise}.
 It will be matched to each ROI based on the name of each entry, or if the
-names are missing, the order of entries. If it is an unnamed vector, its
-elements will be recycled. Default: \code{5} (compute the top 5 PCs for
-each noise ROI).}
+names are missing, the order of entries. A single value is used for every
+noise ROI. Default: \code{5} (compute the top 5 PCs for each noise ROI).
+If more PCs are requested than the rank of a noise ROI's data (at most its
+number of voxels), only as many PCs as the rank are used, with a warning.}
 
 \item{noise_erosion}{The number of voxel layers to erode the noise ROIs by.
 Should be a list or numeric vector with the same length as \code{ROI_noise}.
 It will be matched to each ROI based on the name of each entry, or if the
-names are missing, the order of entries. If it is an unnamed vector, its
-elements will be recycled. Default: \code{NULL}, which will use a value of
+names are missing, the order of entries. A single value is used for every
+noise ROI. Default: \code{NULL}, which will use a value of
 0 (do not erode the noise ROIs). Note that noise erosion can only be
 performed if the noise ROIs are volumetric.}
 }

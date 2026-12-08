@@ -16,7 +16,10 @@
 #'
 #' @return A list containing
 #'  the subject-level independent components \strong{S} (\eqn{Q \times V}),
-#'  and subject-level mixing matrix \strong{A} (\eqn{TxQ}).
+#'  the subject-level mixing matrix \strong{A} (\eqn{T \times Q}), whose
+#'  columns are centered and scaled to unit variance, and \strong{A2}
+#'  (\eqn{T \times Q}), the mixing matrix re-estimated by regressing the BOLD
+#'  data on \strong{S} (not centered or scaled).
 #'
 #' @export
 #' @examples
