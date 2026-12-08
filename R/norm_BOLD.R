@@ -315,20 +315,12 @@ norm_BOLD <- function(
   )
 
   # Center. --------------------------------------------------------------------
-  if ((!center_rows) || center_cols) {
-    # `BOLD` is transposed twice.
-    # Center each voxel time series (across time).
-    if (center_rows) {
-      BOLD <- t(BOLD)
-    } else {
-      BOLD <- t(BOLD + BOLD_mu)
-    }
-    # Center each image (across space).
-    if (center_cols) {
-      BOLD <- t(BOLD - rowMeans(BOLD, na.rm=TRUE))
-    } else {
-      BOLD <- t(BOLD)
-    }
+  # (Each without transposing `BOLD`, which would copy it.)
+  # Un-center each voxel time series (across time), if requested.
+  if (!center_rows) { BOLD <- BOLD + BOLD_mu }
+  # Center each image (across space).
+  if (center_cols) {
+    BOLD <- BOLD - rep(colMeans(BOLD, na.rm=TRUE), each=nrow(BOLD))
   }
 
   # Scale. ---------------------------------------------------------------------
