@@ -183,7 +183,7 @@ plot_FC_gg <- function(
       expand=FALSE) +
     colFUN(
       c(lim[1], lim[2]), guide=ggplot2::guide_colorbar(ticks.colour = divColor, ticks.linewidth = 1),
-      labels = function(x){gsub("0.", ".", x, fixed=TRUE)}, na.value="red", oob = scales::squish
+      labels = function(x){sub("^(-?)0\\.", "\\1.", x)}, na.value="red", oob = scales::squish
     ) +
     ggplot2::labs(fill=legTitle) + 
     ggplot2::theme(
