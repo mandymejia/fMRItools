@@ -18,7 +18,9 @@
 #'  Default: \code{FALSE} (sort by array index).
 #' @param TbyV Return the data matrix in \eqn{T \times V} form? Default:
 #'  \code{TRUE}. If \code{FALSE}, return in \eqn{V \times T} form instead.
-#'  Using this argument may be faster than transposing after the function call. 
+#'  Using this argument may be faster than transposing after the function call.
+#'  (If \code{x} is a numeric matrix it is taken to be \eqn{T \times V}
+#'  already, so it is returned as-is if \code{TbyV}, and transposed if not.)
 #' @param verbose Print updates? Default: \code{FALSE}.
 #' @param ... If \code{x} is a file path, additional arguments to the function
 #'  used to read in \code{x} can be specified here. For example, if \code{x}
@@ -85,7 +87,8 @@ as.matrix_ifti <- function(
     if (meta) {
       x_meta <- x[names(x)[names(x)!="data"]]
     }
-    x <- t(do.call(cbind, x$data))
+    x <- do.call(cbind, x$data) # V x T
+    if (TbyV) { x <- t(x) }
     if (verbose) {cat("GIFTI dimensions:\n"); print(dim(x))}
 
   # Handle NIFTI input.
@@ -99,9 +102,13 @@ as.matrix_ifti <- function(
     if (meta) {
       x_meta <- list(mask=mask, attributes=attributes(x))
     }
-    x <- matrix(x[rep(mask, dim(x)[4])], ncol=dim(x)[4])
-    x <- t(x)
+    x <- matrix(x[rep(mask, dim(x)[4])], ncol=dim(x)[4]) # V x T
+    if (TbyV) { x <- t(x) }
     if (verbose) {cat("NIFTI dimensions:\n"); print(dim(x))}
+
+  # Handle a data matrix, which is expected to be T x V already.
+  } else if (format %in% "data") {
+    if (!TbyV) { x <- t(x) }
   }
 
   out <- if (meta) {

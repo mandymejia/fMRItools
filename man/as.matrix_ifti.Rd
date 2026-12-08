@@ -23,7 +23,9 @@ Default: \code{FALSE} (sort by array index).}
 
 \item{TbyV}{Return the data matrix in \eqn{T \times V} form? Default:
 \code{TRUE}. If \code{FALSE}, return in \eqn{V \times T} form instead.
-Using this argument may be faster than transposing after the function call.}
+Using this argument may be faster than transposing after the function call.
+(If \code{x} is a numeric matrix it is taken to be \eqn{T \times V}
+already, so it is returned as-is if \code{TbyV}, and transposed if not.)}
 
 \item{verbose}{Print updates? Default: \code{FALSE}.}
 
