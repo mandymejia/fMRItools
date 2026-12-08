@@ -103,8 +103,12 @@ dual_reg <- function(
   GICA <- colCenter(GICA)
 
   # Estimate A (IC timeseries).
-  # We need to center `BOLD` across space because the linear model has no intercept.
-  A <- ((BOLD - rowMeans(BOLD, na.rm=TRUE)) %*% GICA) %*% chol2inv(chol(crossprod(GICA)))
+  # The linear model has no intercept, so `BOLD` should be centered across
+  #   space. But since `GICA` is centered across space, centering `BOLD` does
+  #   not change `BOLD %*% GICA`: each row's mean multiplies the column sums of
+  #   `GICA`, which are zero. So skip it, which avoids making a centered copy
+  #   of `BOLD`.
+  A <- (BOLD %*% GICA) %*% chol2inv(chol(crossprod(GICA)))
 
   # Center each subject IC timecourse across time.
   # (Redundant. Since BOLD is column-centered, A is already column-centered.)
@@ -130,9 +134,13 @@ dual_reg <- function(
   S <- solve(a=crossprod(A), b=crossprod(A, BOLD))
 
   # Re-estimate A (IC timeseries) based on the subject-level IC maps
-  # We need to center `BOLD` across space because the linear model has no intercept.
+  # The linear model has no intercept, so `BOLD` should be centered across
+  #   space. But since the maps `S_ctr` are centered across space, centering
+  #   `BOLD` does not change `BOLD %*% S_ctr`: each row's mean multiplies the
+  #   column sums of `S_ctr`, which are zero. So skip it, which avoids making
+  #   a centered copy of `BOLD`.
   S_ctr <- colCenter(t(S))
-  A2 <- ((BOLD - rowMeans(BOLD, na.rm=TRUE)) %*% S_ctr) %*% chol2inv(chol(crossprod(S_ctr)))
+  A2 <- (BOLD %*% S_ctr) %*% chol2inv(chol(crossprod(S_ctr)))
 
   #return result
   list(S = S, A = A, A2 = A2)
