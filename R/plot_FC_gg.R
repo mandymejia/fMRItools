@@ -18,9 +18,13 @@
 #'  this should be a character vector labeling each row of \code{mat}, or a
 #'  dot dot dot. If \code{!is.null(group_divs)}, this may alternatively be a
 #'  character vector labeling each group.
-#' @param uppertri_means Use the upper triangle of the FC matrix to show the
-#'  mean of each group indicated by \code{group_divs}? Default: \code{TRUE}.
-#'  Has no effect if \code{group_divs} is \code{NULL}.
+#' @param uppertri_means Use the upper right triangle of the plot to show the
+#'  mean FC of each pair of groups indicated by \code{group_divs}? Each cell
+#'  above the diagonal is replaced with the mean of the block of the FC matrix
+#'  for its pair of groups (or for a pair of locations in the same group, the
+#'  mean of that group's block, excluding the diagonal). The lower left
+#'  triangle shows the original values. Default: \code{TRUE}. Has no effect if
+#'  \code{group_divs} is \code{NULL}.
 #' @param divColor Color of group dividers and outline of the FC matrix.
 #'  Default: \code{"black"}.
 #' @param lim Length-two numeric vector indicating the limits for the color bar.
@@ -79,16 +83,21 @@ plot_FC_gg <- function(
   }
 
   # Take network-network means in upper tri
+  # `mat[i,j]` is drawn at `x = i` and `y = nD + 1 - j` (first row at the top
+  #   left), so the triangle at the upper right of the plot is `i > j`.
   if (uppertri_means && use_groups) {
+    nG <- length(group_divs) - 1
+    mat_offdiag <- mat
+    diag(mat_offdiag) <- NA # the diagonal is not FC: exclude it from the means.
     mat2 <- mat
-    for (jj in seq(length(group_divs)-1)) {
-      for (kk in seq(length(group_divs)-1)) {
-        mat2[seq(group_divs[jj], group_divs[jj+1]-1), nD+1 - seq(group_divs[kk], group_divs[kk+1]-1)] <- mean(
-          mat2[seq(group_divs[jj], group_divs[jj+1]-1), nD+1 - seq(group_divs[kk], group_divs[kk+1]-1)], na.rm=TRUE
-        )
+    for (jj in seq(nG)) {
+      rows_jj <- seq(group_divs[jj], group_divs[jj+1]-1)
+      for (kk in seq(nG)) {
+        cols_kk <- seq(group_divs[kk], group_divs[kk+1]-1)
+        mat2[rows_jj, cols_kk] <- mean(mat_offdiag[rows_jj, cols_kk], na.rm=TRUE)
       }
     }
-    mat[seq(nD), rev(seq(nD))][lower.tri(mat)] <- mat2[seq(nD), rev(seq(nD))][lower.tri(mat)]
+    mat[lower.tri(mat)] <- mat2[lower.tri(mat2)]
   }
 
   if (!is.null(diagVal)) { diag(mat) <- diagVal }

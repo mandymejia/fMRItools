@@ -43,9 +43,13 @@ this should be a character vector labeling each row of \code{mat}, or a
 dot dot dot. If \code{!is.null(group_divs)}, this may alternatively be a
 character vector labeling each group.}
 
-\item{uppertri_means}{Use the upper triangle of the FC matrix to show the
-mean of each group indicated by \code{group_divs}? Default: \code{TRUE}.
-Has no effect if \code{group_divs} is \code{NULL}.}
+\item{uppertri_means}{Use the upper right triangle of the plot to show the
+mean FC of each pair of groups indicated by \code{group_divs}? Each cell
+above the diagonal is replaced with the mean of the block of the FC matrix
+for its pair of groups (or for a pair of locations in the same group, the
+mean of that group's block, excluding the diagonal). The lower left
+triangle shows the original values. Default: \code{TRUE}. Has no effect if
+\code{group_divs} is \code{NULL}.}
 
 \item{divColor}{Color of group dividers and outline of the FC matrix.
 Default: \code{"black"}.}
