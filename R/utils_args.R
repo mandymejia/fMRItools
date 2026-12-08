@@ -10,7 +10,7 @@
 #' 
 get_kwargs <- function(fun) {
   kwargs <- names(as.list(args(fun)))
-  kwargs <- kwargs[seq(length(kwargs)-1)] # last is empty
+  kwargs <- kwargs[seq_len(max(0, length(kwargs)-1))] # last is empty
   kwargs
 }
 
@@ -50,11 +50,11 @@ merge_kwargs <- function(kwargsA, kwargsB,
     stop(paste0(
       "A keyword argument(s) was provided twice with different values. Here is the kwarg(s) in disagreement:\n",
       "The ", labelA, " was:\n",
-      "\"", paste0(kwargsA[kwargs_mismatch], collapse="\", \""), "\".\n",
+      "\"", paste0(kwargsA[repeated[kwargs_mismatch]], collapse="\", \""), "\".\n",
       "The ", labelB, " was:\n",
-      "\"", paste0(kwargsB[kwargs_mismatch], collapse="\", \""), "\".\n",
+      "\"", paste0(kwargsB[repeated[kwargs_mismatch]], collapse="\", \""), "\".\n",
       extraMsg
     ))
   }
-  kwargs <- c(kwargsA, kwargsB[!repeatedB_bool])
+  c(kwargsA, kwargsB[!repeatedB_bool])
 }
