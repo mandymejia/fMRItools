@@ -16,8 +16,8 @@ read_nifti <- function(nifti_fname){
     return(oro.nifti::readNIfTI(nifti_fname, reorient=FALSE))
   } else {
     stop(
-      "Package \"RNifti\" or \"oro.nifti\" needed to read", nifti_fname, 
-      ". Please install at least one", call. = FALSE
+      "Package \"RNifti\" or \"oro.nifti\" needed to read ", nifti_fname, 
+      ". Please install at least one.", call. = FALSE
     )
   }
 }

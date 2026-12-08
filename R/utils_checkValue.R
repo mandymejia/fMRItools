@@ -167,6 +167,7 @@ is_integer <- function(x, nneg=FALSE){
 #'
 all_integers <- function(x){
   if (!is.numeric(x)) { return(FALSE) }
+  if (length(x) == 0) { return(TRUE) } # (vacuously; avoids a warning from `max`)
   non_integer <- max(abs(x - round(x)))
   non_integer==0 && !is.na(non_integer)
 }
@@ -190,6 +191,7 @@ all_binary <- function(x, logical_ok=TRUE){
   }
   if (!is.numeric(x)) { stop("`x` is not numeric or logical.") }
   if (anyNA(x) || any(!is.finite(x))) { return(FALSE) }
+  if (length(x) == 0) { return(TRUE) } # (vacuously; avoids a warning from `max`)
   !(max(x) > 1 || min(x) < 0 || any(x != round(x)))
 }
 
