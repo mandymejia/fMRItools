@@ -233,11 +233,15 @@ CompCor_clean <- function(X, noise, DCT=0, nuisance=NULL){
     )
   }
   if (DCT > 0) { design <- cbind(design, dct_bases(T_, DCT)) }
-  if (!(is.null(nuisance) || isFALSE(nuisance) || identical(nuisance, 0))) {
+  no_nuisance <- is.null(nuisance) || isFALSE(nuisance) ||
+    (is.numeric(nuisance) && length(nuisance)==1 && nuisance==0)
+  if (!no_nuisance) {
+    # `as.matrix`, so that a vector (one nuisance signal) or a data.frame is
+    #   accepted. All of `design` is validated just below.
+    nuisance <- as.matrix(nuisance)
     if (nrow(nuisance) != T_) {
       stop("`nuisance` does not have the same number of timepoints as the noise PCs.")
     }
-    nuisance <- validate_design_mat(nuisance, T_)
     design <- cbind(design, nuisance)
   }
   design <- validate_design_mat(cbind(1, design), T_)
