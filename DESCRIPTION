@@ -35,7 +35,6 @@ Imports:
 Suggests:
     ciftiTools,
     corpcor,
-    expm,
     gifti, 
     knitr,
     rmarkdown,
@@ -54,4 +53,4 @@ Suggests:
 Roxygen: list(markdown = TRUE)
 URL: https://github.com/mandymejia/fMRItools
 BugReports: https://github.com/mandymejia/fMRItools/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
