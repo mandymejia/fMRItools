@@ -388,19 +388,20 @@ test_that("combined: hpf + lpf band-pass removes both drift and high-frequency n
 
 test_that("comparing mean/sd scaling", {
 
-  if (is.null(ciftiTools:::ciftiTools.getOption("wb_path"))) {
+  skip_if_not_installed("ciftiTools")
+  if (is.null(ciftiTools::ciftiTools.getOption("wb_path"))) {
     skip("Connectome Workbench is not available.")
   }
 
   # [TO DO]: write quantitative testthat checks.
   if (interactive()) {
-    xii <- read_cifti(ciftiTools::ciftiTools.files()$cifti["dscalar"], idx=1)
+    xii <- ciftiTools::read_cifti(ciftiTools::ciftiTools.files()$cifti["dscalar"], idx=1)
     scale_vec <- 17 * c(as.matrix(xii))
     nV <- nrow(xii)
     nT <- 410
     TR <- .72
     BOLD <- make_bold(nV=nV, nT=nT, mu=scale_vec, sigma=.5)
-    xii2 <- newdata_xifti(xii, BOLD)
+    xii2 <- ciftiTools::newdata_xifti(xii, BOLD)
     testthat::expect_lt(
       max(abs(scale_vec-rowMeans(as.matrix(xii2)))), 1
     )
@@ -417,7 +418,7 @@ test_that("comparing mean/sd scaling", {
     # Data with variable mean, constant SD + mean scaling:
     #   expect to induce higher SD where the mean was smaller,
     #   and the extremeness of this effect decreases w/ smoothing
-    xii4 <- newdata_xifti(xii, cbind(
+    xii4 <- ciftiTools::newdata_xifti(xii, cbind(
       rowVars_from_norm(0, "mean"),
       rowVars_from_norm(20, "mean"),
       rowVars_from_norm(150, "mean"),
@@ -427,7 +428,7 @@ test_that("comparing mean/sd scaling", {
 
     # Data with variable mean, constant SD + SD scaling:
     #   expect SD always similar across locations
-    xii4 <- newdata_xifti(xii, cbind(
+    xii4 <- ciftiTools::newdata_xifti(xii, cbind(
       rowVars_from_norm(0, "sd"),
       rowVars_from_norm(20, "sd"),
       rowVars_from_norm(150, "sd"),
@@ -436,11 +437,11 @@ test_that("comparing mean/sd scaling", {
     # plot(xii4, idx=seq(4))
 
     BOLD <- make_bold(nV=nV, nT=nT, mu=88, sigma=scale_vec)
-    xii2 <- newdata_xifti(xii, BOLD)
+    xii2 <- ciftiTools::newdata_xifti(xii, BOLD)
 
     # Data with constant mean, variable SD + mean scaling:
     #   expect SD patterns unchanged
-    xii4 <- newdata_xifti(xii, cbind(
+    xii4 <- ciftiTools::newdata_xifti(xii, cbind(
       rowVars_from_norm(0, "mean"),
       rowVars_from_norm(20, "mean"),
       rowVars_from_norm(150, "mean"),
@@ -450,7 +451,7 @@ test_that("comparing mean/sd scaling", {
 
     # Data with constant mean, variable SD + SD scaling:
     #   expect normalization, decreasing fit w/ smoothing
-    xii4 <- newdata_xifti(xii, cbind(
+    xii4 <- ciftiTools::newdata_xifti(xii, cbind(
       rowVars_from_norm(0, "sd"),
       rowVars_from_norm(20, "sd"),
       rowVars_from_norm(150, "sd"),

@@ -10,21 +10,31 @@ pad_vol(x, padding, fill = NA)
 uncrop_vol(x, padding, fill = NA)
 }
 \arguments{
-\item{x}{A 3D array, e.g.
+\item{x}{A 3D (or 4D) array, e.g.
 \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.}
 
 \item{padding}{A \eqn{3 \times 2} matrix indicating the number of
 slices to add at the beginning (first column) and end (second column) of
-each of dimension, e.g. \code{xifti$meta$subcort$mask_padding}.}
+each of the three spatial dimensions, e.g. the \code{"padding"} entry
+returned by \code{\link{crop_vol}}, or
+\code{xifti$meta$subcort$mask_padding}. The numbers must be non-negative
+integers.}
 
 \item{fill}{Value to pad with. Default: \code{NA}.}
 }
 \value{
-The padded array
+The padded array. It has the same number of dimensions as \code{x},
+and the size of spatial dimension \code{ii} is
+\code{dim(x)[ii] + sum(padding[ii,])}.
 }
 \description{
 Pad a 3D array by a certain amount in each direction, along each dimension.
-This operation is like the opposite of cropping.
+This operation is like the opposite of cropping: \code{uncrop_vol} is the
+same function as \code{pad_vol}, named for use after
+\code{\link{crop_vol}}.
+}
+\details{
+A 4D array is padded along its first three (spatial) dimensions only.
 }
 \examples{
 x <- array(seq(24), dim=c(2,3,4))

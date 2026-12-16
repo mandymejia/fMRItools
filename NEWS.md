@@ -10,9 +10,11 @@ Changes in results:
 * `expand_RPs()`: unique column names (`_d`, `_sq`, `_d_sq`).
 * `noise_PCs()`: no more PCs than the rank of the noise ROI data; voxels with missing values are removed.
 * `crop_vol()`: crops to the first and last non-empty slices, so that `pad_vol()` restores the original.
+* `vox_locations()`: `coords` is always a matrix, including for a mask with no voxels (which no longer warns).
 
 Other:
 
+* `crop_vol()`, `pad_vol()` and `vox_locations()` are brought up to date with the copies which were in `ciftiTools` (and are removed from it): `crop_vol()` and `pad_vol()` accept 4D arrays, cropping or padding the three spatial dimensions; `vox_locations()` accepts a numeric 0/1 mask and a 3 x 4 `trans_mat`; clearer errors for invalid arguments. `uncrop_vol()`, the same function as `pad_vol()`, is now exported.
 * `despike_3D()` accepts a matrix of time series, with one shared fit for the `"NEW"` method.
 * `fsl_bptf()`: faster when both filters are used; accepts a vector or data.frame.
 * Many fixes for edge cases (single voxels, timepoints, groups or rows; `NA` values; data.frame input) in the CompCor, volume, plotting and filtering functions.

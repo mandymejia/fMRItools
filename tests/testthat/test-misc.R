@@ -54,15 +54,18 @@ test_that("Miscellaneous functions are working", {
     cor(t(nBOLD_mean[seq(33,50),]), t(nBOLD_sd[seq(33,50),]))
   )), 1)
 
-  if (is.null(ciftiTools:::ciftiTools.getOption("wb_path"))) {
+  skip_if_not_installed("ciftiTools")
+  if (is.null(ciftiTools::ciftiTools.getOption("wb_path"))) {
     skip("Connectome Workbench is not available.")
   }
 
   surfL <- ciftiTools::load_surf(resamp_res=3000)
-  xii <- convert_to_dscalar(resample_xifti(load_parc(), resamp_res=3000)) + 5
+  xii <- ciftiTools::convert_to_dscalar(
+    ciftiTools::resample_xifti(ciftiTools::load_parc(), resamp_res=3000)
+  ) + 5
   nV <- nrow(surfL$vertices)
   BOLD2 <- BOLD[seq(nV),] + c(as.matrix(xii$data$cortex_left))
-  xiiL <- as.xifti(surfL=surfL)
+  xiiL <- ciftiTools::as.xifti(surfL=surfL)
 
   nBOLD_mean_0 <- norm_BOLD(BOLD2, hpf=NULL, scale_sm_FWHM=0)
   nBOLD_mean_sm <- norm_BOLD(BOLD2, hpf=NULL, scale_sm_xifti=xiiL)

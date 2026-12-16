@@ -1,16 +1,25 @@
 #' Pad 3D Array
 #'
 #' Pad a 3D array by a certain amount in each direction, along each dimension.
-#'  This operation is like the opposite of cropping.
+#'  This operation is like the opposite of cropping: \code{uncrop_vol} is the
+#'  same function as \code{pad_vol}, named for use after
+#'  \code{\link{crop_vol}}.
 #'
-#' @param x A 3D array, e.g.
+#' A 4D array is padded along its first three (spatial) dimensions only.
+#'
+#' @param x A 3D (or 4D) array, e.g.
 #'  \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.
 #' @param padding A \eqn{3 \times 2} matrix indicating the number of
 #'  slices to add at the beginning (first column) and end (second column) of
-#'  each of dimension, e.g. \code{xifti$meta$subcort$mask_padding}.
+#'  each of the three spatial dimensions, e.g. the \code{"padding"} entry
+#'  returned by \code{\link{crop_vol}}, or
+#'  \code{xifti$meta$subcort$mask_padding}. The numbers must be non-negative
+#'  integers.
 #' @param fill Value to pad with. Default: \code{NA}.
 #'
-#' @return The padded array
+#' @return The padded array. It has the same number of dimensions as \code{x},
+#'  and the size of spatial dimension \code{ii} is
+#'  \code{dim(x)[ii] + sum(padding[ii,])}.
 #'
 #' @export
 #'
@@ -24,27 +33,37 @@
 #' stopifnot(max(abs(z - x))==0)
 pad_vol <- function(x, padding, fill=NA){
   # Argument checks.
-  stopifnot(length(dim(x)) == 3)
-  stopifnot(length(dim(padding)) == 2)
-  stopifnot(all(dim(padding) == c(3,2)))
-  class(padding) <- "numeric"
-  stopifnot(all(vapply(c(padding), is_integer, nneg=TRUE, TRUE)))
+  d <- length(dim(x))
+  if (!(d %in% c(3, 4))) { stop("`x` must be a 3D or 4D array.") }
+  if (is.data.frame(padding)) { padding <- as.matrix(padding) }
+  if (
+    !is.matrix(padding) || !(is.numeric(padding) || is.logical(padding)) ||
+    !all(dim(padding) == c(3, 2))
+  ) {
+    stop("`padding` must be a numeric matrix with three rows and two columns.")
+  }
+  if (anyNA(padding) || any(!is.finite(padding)) || any(padding < 0) || any(padding != round(padding))) {
+    stop("`padding` must have non-negative integers.")
+  }
   stopifnot(length(fill) == 1)
 
-  # Get dimensions of new array.
-  new_dim <- unname(dim(x) + padding[,1] + padding[,2])
+  # Get dimensions of new array. (The fourth dimension, if any, is not padded.)
+  new_dim <- dim(x)
+  new_dim[seq(3)] <- unname(dim(x)[seq(3)] + padding[,1] + padding[,2])
 
   # Get new array.
   y <- array(fill, dim=new_dim)
-  y[
-    seq(padding[1,1]+1, padding[1,1]+dim(x)[1]),
-    seq(padding[2,1]+1, padding[2,1]+dim(x)[2]),
-    seq(padding[3,1]+1, padding[3,1]+dim(x)[3])
-  ] <- x
+  idx <- lapply(seq(3), function(ii){ padding[ii,1] + seq_len(dim(x)[ii]) })
+  if (d == 3) {
+    y[idx[[1]], idx[[2]], idx[[3]]] <- x
+  } else {
+    y[idx[[1]], idx[[2]], idx[[3]], ] <- x
+  }
   y
 }
 
 #' @rdname pad_vol
+#' @export
 #'
 uncrop_vol <- function(x, padding, fill=NA){
   pad_vol(x, padding, fill)
@@ -230,25 +249,41 @@ coordlist_to_vol <- function(coords, fill=FALSE){
 #'  empty slices in between are kept, so that \code{\link{pad_vol}} with the
 #'  returned \code{"padding"} restores the original dimensions.
 #'
-#' @param x The numeric or logical 3D array to crop.
-#' @return A list of length two: \code{"data"}, the cropped 3D array, and
-#'  \code{"padding"}, the number of slices removed from each edge of each
-#'  dimension.
+#' A 4D array is cropped along its first three (spatial) dimensions only: a
+#'  slice is removed if it is empty in every volume of the fourth dimension.
+#'
+#' @param x The numeric or logical 3D (or 4D) array to crop. It must have at
+#'  least one non-empty voxel.
+#' @return A list of length two: \code{"data"}, the cropped array (with the
+#'  same number of dimensions as \code{x}), and \code{"padding"}, a
+#'  \eqn{3 \times 2} matrix with the number of slices removed from the
+#'  beginning (first column) and end (second column) of each spatial dimension
+#'  (rows \code{"i"}, \code{"j"} and \code{"k"}).
 #'
 #' @export
 #'
+#' @examples
+#' x <- array(0, dim=c(5, 6, 7))
+#' x[2:3, 3:5, 4] <- 1
+#' out <- crop_vol(x)
+#' dim(out$data)
+#' out$padding
+#' stopifnot(identical(uncrop_vol(out$data, out$padding, fill=0), x))
 crop_vol <- function(x) {
   # Argument checks.
   d <- length(dim(x))
-  stopifnot(d == 3)
+  if (!(d %in% c(3, 4))) { stop("`x` must be a 3D or 4D array.") }
+  if (!(is.numeric(x) || is.logical(x))) {
+    stop("`x` must be a numeric or logical array.")
+  }
   nonempty <- !is.na(x) & (x != 0)
   if (!any(nonempty)) { stop("The array is empty.") }
 
-  # For each dimension, get the first and last non-empty slice.
-  padding <- matrix(NA, nrow=d, ncol=2)
+  # For each spatial dimension, get the first and last non-empty slice.
+  padding <- matrix(NA, nrow=3, ncol=2)
   rownames(padding) <- c("i", "j", "k")
-  keep <- vector("list", d)
-  for (ii in seq(d)) {
+  keep <- vector("list", 3)
+  for (ii in seq(3)) {
     nonempty_slice <- which(apply(nonempty, ii, any))
     first_slice <- min(nonempty_slice)
     last_slice <- max(nonempty_slice)
@@ -257,8 +292,12 @@ crop_vol <- function(x) {
     keep[[ii]] <- seq(first_slice, last_slice)
   }
 
-  # Crop. (`drop=FALSE` to keep all three dimensions if any is of size one.)
-  x <- x[keep[[1]], keep[[2]], keep[[3]], drop=FALSE]
+  # Crop. (`drop=FALSE` to keep all the dimensions if any is of size one.)
+  if (d == 3) {
+    x <- x[keep[[1]], keep[[2]], keep[[3]], drop=FALSE]
+  } else {
+    x <- x[keep[[1]], keep[[2]], keep[[3]], , drop=FALSE]
+  }
 
   list(data=x, padding=padding)
 }
@@ -269,17 +308,21 @@ crop_vol <- function(x) {
 #'  of CIFTI data: the volumetric mask, the transformation matrix and the
 #'  spatial units.
 #'
-#' @param mask 3D logical mask
+#' @param mask 3D logical mask, e.g. \code{xifti$meta$subcort$mask}. (A
+#'  numeric array of 0 and 1 values works too.)
 #' @param trans_mat The \eqn{4 \times 4} affine transformation matrix from
 #'  array indices to spatial coordinates, e.g.
 #'  \code{xifti$meta$subcort$trans_mat}. As in the NIFTI and CIFTI formats, it
 #'  applies to zero-based indices: the coordinates of the voxel at
 #'  \code{mask[i,j,k]} are the first three entries of
-#'  \code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}.
-#' @param trans_units Units for the spatial coordinates (optional).
+#'  \code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}. These are the locations of
+#'  the voxel centers. The last row, \code{c(0, 0, 0, 1)}, is optional.
+#' @param trans_units Units for the spatial coordinates (optional). This is not
+#'  used, only returned alongside the coordinates.
 #' @return A list: \code{coords}, a matrix with one row per \code{TRUE} voxel
 #'  in \code{mask} (in the order of \code{which(mask)}) and three columns
-#'  (x, y, and z); and \code{trans_units}.
+#'  (x, y, and z); and \code{trans_units}. \code{coords} is a matrix even if
+#'  there is only one voxel, or none.
 #'
 #' @export
 #'
@@ -291,12 +334,22 @@ crop_vol <- function(x) {
 #' vox_locations(mask, trans_mat, "mm")
 vox_locations <- function(mask, trans_mat, trans_units=NULL){
   # Argument checks.
+  if (is.numeric(mask)) {
+    stopifnot(all(unique(as.vector(mask)) %in% c(0,1)))
+    mask <- array(as.logical(mask), dim=dim(mask))
+  }
   stopifnot(is.logical(mask), length(dim(mask)) == 3)
-  stopifnot(is.numeric(trans_mat), is.matrix(trans_mat), all(dim(trans_mat) == 4))
+  if (
+    !is.matrix(trans_mat) || !is.numeric(trans_mat) ||
+    ncol(trans_mat) != 4 || !(nrow(trans_mat) %in% c(3, 4))
+  ) {
+    stop("`trans_mat` must be a 4 x 4 (or 3 x 4) numeric matrix.")
+  }
 
   # Zero-based indices, with a column of ones for the translation.
-  ijk1 <- cbind(which(mask, arr.ind=TRUE) - 1, 1)
-  coords <- tcrossprod(ijk1, trans_mat)[,seq(3),drop=FALSE]
+  ijk <- which(mask, arr.ind=TRUE) - 1
+  ijk1 <- cbind(ijk, rep(1, nrow(ijk)))
+  coords <- tcrossprod(ijk1, trans_mat[seq(3),,drop=FALSE])
   dimnames(coords) <- list(NULL, c("x", "y", "z"))
   list(coords = coords, trans_units = trans_units)
 }

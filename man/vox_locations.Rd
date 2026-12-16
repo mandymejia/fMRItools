@@ -7,21 +7,25 @@
 vox_locations(mask, trans_mat, trans_units = NULL)
 }
 \arguments{
-\item{mask}{3D logical mask}
+\item{mask}{3D logical mask, e.g. \code{xifti$meta$subcort$mask}. (A
+numeric array of 0 and 1 values works too.)}
 
 \item{trans_mat}{The \eqn{4 \times 4} affine transformation matrix from
 array indices to spatial coordinates, e.g.
 \code{xifti$meta$subcort$trans_mat}. As in the NIFTI and CIFTI formats, it
 applies to zero-based indices: the coordinates of the voxel at
 \code{mask[i,j,k]} are the first three entries of
-\code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}.}
+\code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}. These are the locations of
+the voxel centers. The last row, \code{c(0, 0, 0, 1)}, is optional.}
 
-\item{trans_units}{Units for the spatial coordinates (optional).}
+\item{trans_units}{Units for the spatial coordinates (optional). This is not
+used, only returned alongside the coordinates.}
 }
 \value{
 A list: \code{coords}, a matrix with one row per \code{TRUE} voxel
 in \code{mask} (in the order of \code{which(mask)}) and three columns
-(x, y, and z); and \code{trans_units}.
+(x, y, and z); and \code{trans_units}. \code{coords} is a matrix even if
+there is only one voxel, or none.
 }
 \description{
 Made for obtaining voxel locations in 3D space from the subcortical metadata

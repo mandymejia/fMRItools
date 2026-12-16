@@ -7,12 +7,15 @@
 crop_vol(x)
 }
 \arguments{
-\item{x}{The numeric or logical 3D array to crop.}
+\item{x}{The numeric or logical 3D (or 4D) array to crop. It must have at
+least one non-empty voxel.}
 }
 \value{
-A list of length two: \code{"data"}, the cropped 3D array, and
-\code{"padding"}, the number of slices removed from each edge of each
-dimension.
+A list of length two: \code{"data"}, the cropped array (with the
+same number of dimensions as \code{x}), and \code{"padding"}, a
+\eqn{3 \times 2} matrix with the number of slices removed from the
+beginning (first column) and end (second column) of each spatial dimension
+(rows \code{"i"}, \code{"j"} and \code{"k"}).
 }
 \description{
 Remove empty edge slices from a 3D array. A slice is empty if all of its
@@ -20,4 +23,16 @@ values are zero or \code{NA}. Only the slices before the first non-empty
 slice and after the last non-empty slice of each dimension are removed:
 empty slices in between are kept, so that \code{\link{pad_vol}} with the
 returned \code{"padding"} restores the original dimensions.
+}
+\details{
+A 4D array is cropped along its first three (spatial) dimensions only: a
+slice is removed if it is empty in every volume of the fourth dimension.
+}
+\examples{
+x <- array(0, dim=c(5, 6, 7))
+x[2:3, 3:5, 4] <- 1
+out <- crop_vol(x)
+dim(out$data)
+out$padding
+stopifnot(identical(uncrop_vol(out$data, out$padding, fill=0), x))
 }
