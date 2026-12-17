@@ -1,3 +1,9 @@
+# 0.11.0
+
+* `as.matrix_ifti()`: new argument `mask`, for NIFTI data and 4D arrays: the
+  voxels to keep, as a 3D array, NIFTI object or NIFTI file. Without it, the
+  voxels which are not always zero or missing are kept, as before.
+
 # 0.10.1
 
 Changes in results:

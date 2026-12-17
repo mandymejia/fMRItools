@@ -25,6 +25,12 @@
 #'  (If \code{x} is a numeric matrix it is taken to be \eqn{T \times V}
 #'  already, so it is returned as-is if \code{TbyV}, and transposed if not.)
 #' @param verbose Print updates? Default: \code{FALSE}.
+#' @param mask For NIFTI input only: the voxels to keep. A 3D logical or
+#'  numeric array with the same spatial dimensions as \code{x} (the first three
+#'  of \code{dim(x)}; trailing dimensions of length one are allowed), a NIFTI
+#'  object, or a NIFTI file path. Numeric masks are \code{TRUE} where nonzero.
+#'  Default: \code{NULL}, to keep the voxels which are not always zero or
+#'  missing.
 #' @param ... If \code{x} is a file path, additional arguments to the function
 #'  used to read in \code{x} can be specified here. For example, if \code{x}
 #'  is a path to a CIFTI file, \code{...} might specify which \code{idx} and
@@ -36,7 +42,7 @@
 #' 
 #' @export
 as.matrix_ifti <- function(
-  x, meta=FALSE, sortSub=FALSE, TbyV=TRUE, verbose=FALSE, ...) {
+  x, meta=FALSE, sortSub=FALSE, TbyV=TRUE, verbose=FALSE, mask=NULL, ...) {
 
   x_meta <- NULL
 
@@ -59,7 +65,8 @@ as.matrix_ifti <- function(
   if (format == "RDS") {
     # Read the object in, and convert whatever it is.
     return(as.matrix_ifti(
-      readRDS(x), meta=meta, sortSub=sortSub, TbyV=TbyV, verbose=verbose, ...
+      readRDS(x), meta=meta, sortSub=sortSub, TbyV=TbyV, verbose=verbose,
+      mask=mask, ...
     ))
   }
   if (format %in% c("GIFTI2", "gifti2")) {
@@ -67,6 +74,10 @@ as.matrix_ifti <- function(
       "`x` is a pair of GIFTI files or objects (left and right hemispheres). ",
       "Convert each one separately."
     )
+  }
+
+  if (!is.null(mask) && !(format %in% c("NIFTI", "nifti"))) {
+    stop("`mask` can only be used with NIFTI data or a 4D array.")
   }
 
   # Handle CIFTI input.
@@ -126,9 +137,13 @@ as.matrix_ifti <- function(
         "has ", length(dim(x)), " dimensions."
       )
     }
-    if (verbose) {cat("Masking NIFTI by removing locations with constant zero, NA, or NaN.\n")}
-    # In the mask: voxels with at least one value that is not zero or missing.
-    mask <- rowSums(!is.na(x) & (x != 0), dims=3) > 0
+    if (is.null(mask)) {
+      if (verbose) {cat("Masking NIFTI by removing locations with constant zero, NA, or NaN.\n")}
+      # In the mask: voxels with at least one value that is not zero or missing.
+      mask <- rowSums(!is.na(x) & (x != 0), dims=3) > 0
+    } else {
+      mask <- validate_vol_mask(mask, dim(x)[seq(3)])
+    }
     if (meta) {
       x_meta <- list(mask=mask, attributes=attributes(x))
     }
@@ -146,4 +161,45 @@ as.matrix_ifti <- function(
   } else {
     x
   }
+}
+#' Validate a volumetric mask
+#'
+#' Reads a mask in if it is a file path, and checks that it is a 3D logical or
+#'  numeric array with the expected dimensions.
+#'
+#' @param mask A 3D logical or numeric array, a NIFTI object, or a NIFTI file
+#'  path. Numeric masks are \code{TRUE} where nonzero. Trailing dimensions of
+#'  length one are dropped.
+#' @param dims The expected dimensions of \code{mask}: a length-3 vector.
+#'
+#' @return The mask, as a 3D logical array.
+#'
+#' @keywords internal
+validate_vol_mask <- function(mask, dims){
+  if (is.character(mask) && length(mask)==1) {
+    if (!grepl("\\.nii(\\.gz)?$", mask)) {
+      stop("`mask` should be a NIFTI file, if a file path.")
+    }
+    mask <- read_nifti(mask)
+  }
+  # `oro.nifti` objects are S4 objects which hold the array in `.Data`.
+  if (isS4(mask)) { mask <- mask@.Data }
+  dm <- dim(mask)
+  if (length(dm) > 3 && all(dm[-seq(3)] == 1)) { dm <- dm[seq(3)] }
+  if (!(is.logical(mask) || is.numeric(mask)) || length(dm) != 3 ||
+    any(dm != dims)) {
+    stop(
+      "`mask` should be a 3D array with the same spatial dimensions as the ",
+      "data, ", paste(dims, collapse=" x "), ". ",
+      if (length(dm) > 0) {
+        paste0("`mask` has dimensions ", paste(dm, collapse=" x "), ".")
+      } else {
+        "`mask` has no dimensions."
+      }
+    )
+  }
+  if (anyNA(mask)) { stop("`mask` has missing values.") }
+  mask <- array(as.vector(mask != 0), dim=dm)
+  if (!any(mask)) { stop("`mask` is empty.") }
+  mask
 }

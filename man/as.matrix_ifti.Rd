@@ -10,6 +10,7 @@ as.matrix_ifti(
   sortSub = FALSE,
   TbyV = TRUE,
   verbose = FALSE,
+  mask = NULL,
   ...
 )
 }
@@ -28,6 +29,13 @@ Using this argument may be faster than transposing after the function call.
 already, so it is returned as-is if \code{TbyV}, and transposed if not.)}
 
 \item{verbose}{Print updates? Default: \code{FALSE}.}
+
+\item{mask}{For NIFTI input only: the voxels to keep. A 3D logical or
+numeric array with the same spatial dimensions as \code{x} (the first three
+of \code{dim(x)}; trailing dimensions of length one are allowed), a NIFTI
+object, or a NIFTI file path. Numeric masks are \code{TRUE} where nonzero.
+Default: \code{NULL}, to keep the voxels which are not always zero or
+missing.}
 
 \item{...}{If \code{x} is a file path, additional arguments to the function
 used to read in \code{x} can be specified here. For example, if \code{x}
